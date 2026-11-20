@@ -21,4 +21,29 @@ public class GameController : MonoBehaviour
     {
 
     }
+
+    public void PlayAudioClipEffect(AudioClipEffect audioClipEffect)
+    {
+        //if (_audioSource == null) return;
+        if (audioClipEffect == null) return;
+        if (audioClipEffect.audioClip == null) return;
+
+        var gameObject = new GameObject("Temporary AudioSource");
+        var audioSource = gameObject.AddComponent<AudioSource>();
+
+
+        if (audioSource)
+        {
+            audioSource.clip = audioClipEffect.audioClip;
+            audioSource.volume = audioClipEffect.volume;
+            audioSource.pitch = audioClipEffect.pitch;
+            audioSource.spatialBlend = 0; //2d звук надо для ui по любому
+
+            audioSource.Play();
+
+            Destroy(audioSource, audioSource.clip.length / Mathf.Abs(audioSource.pitch)); // только 1 раз воспроизводим и уничтожаем
+
+            //audioSource.PlayOneShot(audioClipEffect.audioClip);
+        }
+    }
 }

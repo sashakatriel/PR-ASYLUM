@@ -15,13 +15,15 @@ public class UIButtonStyle : MonoBehaviour,
 {
     //private AudioSource _audioSource = null;
 
-    [System.Serializable]
+    public GameController gameController;
+
+    /*[System.Serializable]
     public class AudioClipEffect
     {
         public AudioClip audioClip = null;
         public float volume = 1.0f;
         public float pitch = 1.0f;
-    }
+    }*/
 
     [Header("Highlighted Audio Effect")]
     public AudioClipEffect highlighted_clip;
@@ -73,8 +75,12 @@ public class UIButtonStyle : MonoBehaviour,
 
     private State _state = State.Normal;
 
+
+
     private void Start()
     {
+        gameController = FindAnyObjectByType<GameController>();
+
         _button = GetComponent<Button>();
         //_audioSource = GetComponent<AudioSource>();
 
@@ -102,7 +108,7 @@ public class UIButtonStyle : MonoBehaviour,
         }
     }
 
-    private void PlayAudioEffect(AudioClipEffect audioClipEffect)
+    /*private void PlayAudioEffect(AudioClipEffect audioClipEffect)
     {
         //if (_audioSource == null) return;
         if (audioClipEffect == null) return;
@@ -125,7 +131,7 @@ public class UIButtonStyle : MonoBehaviour,
 
             //audioSource.PlayOneShot(audioClipEffect.audioClip);
         }
-    }
+    }*/
 
     public void OnPointerEnter(PointerEventData eventData)
     {
@@ -133,7 +139,7 @@ public class UIButtonStyle : MonoBehaviour,
 
         SetState(State.Highlighted);
 
-        PlayAudioEffect(highlighted_clip);
+        gameController.PlayAudioClipEffect(highlighted_clip);
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -171,7 +177,7 @@ public class UIButtonStyle : MonoBehaviour,
     {
         if (!CanInteract()) return;
 
-        PlayAudioEffect(click_clip);
+        gameController.PlayAudioClipEffect(click_clip);
     }
 
     public void OnDeselect(BaseEventData eventData)
