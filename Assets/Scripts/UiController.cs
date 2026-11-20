@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 public class UiController : MonoBehaviour
 {
@@ -7,6 +8,7 @@ public class UiController : MonoBehaviour
 
     public RectTransform uiLayersContainer;
 
+    public FadeOverlayUiLayer fadeOverlayUiLayer;
 
     //public IUiLayer startupUiLayer = null;
 
@@ -38,7 +40,7 @@ public class UiController : MonoBehaviour
         }*/
     }
 
-    public void ShowLayer(IUiLayer uiLayer)
+    /*public void ShowLayer(IUiLayer uiLayer)
     {
         if (_currentUiLayer != null)
         {
@@ -51,6 +53,29 @@ public class UiController : MonoBehaviour
         {
             _currentUiLayer.Show();
         }
+    }*/
+
+    public void ShowLayer(IUiLayer uiLayer)
+    {
+        StartCoroutine(ShowLayerRoutine(uiLayer));
+    }
+
+    private IEnumerator ShowLayerRoutine(IUiLayer uiLayer)
+    {
+        // Затемняем экран
+        yield return fadeOverlayUiLayer.FadeOut();
+
+        // Переключаем слои
+        if (_currentUiLayer != null)
+            _currentUiLayer.Hide();
+
+        _currentUiLayer = uiLayer;
+
+        if (_currentUiLayer != null)
+            _currentUiLayer.Show();
+
+        // Возвращаем изображение
+        yield return fadeOverlayUiLayer.FadeIn();
     }
 
     void Update()
