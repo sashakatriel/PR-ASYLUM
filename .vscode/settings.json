@@ -67,5 +67,9 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "PR-ASYLUM.slnx"
+    "dotnet.defaultSolution": "PR-ASYLUM.slnx",
+    "[csharp]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4
+    }
 }

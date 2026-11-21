@@ -4,10 +4,12 @@ public class GameController : MonoBehaviour
 {
 
     public UiController uiController;
+    public PlayerController playerController;
 
     void Awake()
     {
         uiController = FindAnyObjectByType<UiController>();
+        playerController = FindAnyObjectByType<PlayerController>();
     }
 
     void Start()
