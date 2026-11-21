@@ -10,7 +10,7 @@ public class UiController : MonoBehaviour
 
     public FadeOverlayUiLayer fadeOverlayUiLayer;
 
-    //public IUiLayer startupUiLayer = null;
+    public IUiLayer startupUiLayer = null;
 
     public IUiLayer mainMenuUiLayer = null;
     public IUiLayer inGameUiLayer = null;
@@ -30,7 +30,10 @@ public class UiController : MonoBehaviour
             if (uiLayer != null)
             {
                 uiLayer.Initialize(this);
-                uiLayer.gameObject.SetActive(false);
+                if (startupUiLayer != uiLayer)
+                {
+                    uiLayer.gameObject.SetActive(false);
+                }
             }
         }
 

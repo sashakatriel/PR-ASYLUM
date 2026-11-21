@@ -10,10 +10,20 @@ public class FadeOverlayUiLayer : MonoBehaviour
 
     private Coroutine _fadeRoutine;
 
+    private bool _isFirstStart = true;
+
     public IEnumerator FadeOut()
     {
         _image.raycastTarget = true;
-        yield return Fade(0f, 1f);
+        if (!_isFirstStart)
+        {
+            yield return Fade(0f, 1f);
+        }
+        else
+        {
+            _isFirstStart = false;
+            yield return Fade(1f, 1f);
+        }
     }
 
     public IEnumerator FadeIn()

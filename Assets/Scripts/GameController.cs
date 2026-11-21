@@ -13,7 +13,7 @@ public class GameController : MonoBehaviour
     void Start()
     {
         uiController.Initialize();
-        
+        //uiController.mainMenuUiLayer.Show();
         uiController.ShowLayer(uiController.mainMenuUiLayer);
     }
 
