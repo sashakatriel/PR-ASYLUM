@@ -179,7 +179,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1828012646557346795}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -2, y: 7.72, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -208,7 +208,7 @@ CharacterController:
   m_Height: 1.7
   m_Radius: 0.3
   m_SlopeLimit: 45
-  m_StepOffset: 0.3
+  m_StepOffset: 0.2
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0, z: 0}
@@ -224,22 +224,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a358c61b4424e2b46af0c8e8512b8ea4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  gravity: 17.5
-  maxFallSpeed: 300
+  canControl: 1
+  gravity: 43.5
+  maxFallSpeed: 120
   breakingSpeed: 7.5
-  movementSpeed: 60
-  runMovementSpeedMultiplier: 1.3
-  jumpSpeed: 22
+  movementSpeed: 52.5
+  runMovementSpeedMultiplier: 1.425
+  jumpHeight: 1.7
+  coyoteTime: 0.5
   crouchingHeight: 0.7
   crouchingMovementSpeedMultiplier: 0.7
-  crouchingJumpSpeedMultiplier: 0.7
-  groundCheckRadius: 0.25
-  groundCheckDistance: 0.1
+  crouchingJumpHeightMultiplier: 0.7
+  crouchingTransitionSpeed: 8
+  groundCheckRadius: 0.3
+  groundCheckDistance: 0.15
   groundMask:
     serializedVersion: 2
     m_Bits: 1
+  groundCheckCooldownAfterJump: 0.12
   maxCameraRotationX: 89
   minCameraRotationX: -89
   mouseSensitivity: 9
   baseCameraPosition: {x: 0, y: 0.9875, z: 0}
-  crouchingCameraTransitionSpeed: 8
+  mouseLook: 0
+  landingCameraOffset: -0.325
+  cameraEffectSpeed: 8

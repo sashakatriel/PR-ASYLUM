@@ -5,6 +5,7 @@ public class PlayerController : MonoBehaviour
 {
     private Camera _camera = null;
     private CharacterController _characterController = null;
+    private AudioSource _audioSource = null;
 
     public bool canControl = true;
 
@@ -24,12 +25,16 @@ public class PlayerController : MonoBehaviour
     private bool _isRun = false;
 
     [Header("Jumping")]
-    public float jumpSpeed = 22.00f;
+    public float jumpHeight = 2.0f;
+    //public float jumpSpeed = 22.00f;
+    public float coyoteTime = 0.5f; // время на прыжок после касания
+
+    private float _coyoteTimer = 0.0f;
 
     [Header("Crouching")]
     public float crouchingHeight = 0.6f;
     public float crouchingMovementSpeedMultiplier = 0.7f;
-    public float crouchingJumpSpeedMultiplier = 0.7f;
+    public float crouchingJumpHeightMultiplier = 0.7f;
     public float crouchingTransitionSpeed = 8.0f;
 
     private float _standingHeight;
@@ -41,6 +46,11 @@ public class PlayerController : MonoBehaviour
     public float groundCheckRadius = 0.45f;
     public float groundCheckDistance = 0.1f;
     public LayerMask groundMask = ~0;
+    public float groundCheckCooldownAfterJump = 0.12f; // длительность блокировки проверки земли после прыжка
+
+    private float _groundCheckTimer = 0f;
+    private bool _wasGrounded = true;
+    //private float _previousFallSpeed = 0f;
 
     [Header("Camera")]
     public float maxCameraRotationX = 89.0f;
@@ -53,10 +63,42 @@ public class PlayerController : MonoBehaviour
     private Vector3 _cameraStandingPosition;
     private Vector3 _cameraCrouchingPosition;
 
+    [Header("Camera Effects")]
+    public float landingCameraOffset = -0.325f;
+    public float cameraEffectSpeed = 8.0f;
+
+    private float _cameraLandingOffset = 0f;
+    private Vector3 _cameraEffectOffset;
+
+    [Header("Footsteps")]
+    public AudioClip[] jumpLandClips;
+    public float jumpLandVolume = 0.4f;
+    public float jumpLandPitch = 1.0f;
+
+    public AudioClip[] jumpStartClips;
+    public float jumpStartVolume = 0.4f;
+    public float jumpStartPitch = 1.0f;
+
+    public AudioClip[] footstepClips;
+    public float walkStepDistance = 3.0f;
+    public float walkStepVolume = 0.4f;
+    public float walkStepPitch = 1.0f;
+
+    public float runStepDistance = 3.0f;
+    public float runStepVolume = 0.6f;
+    public float runStepPitch = 1.0f;
+
+    public float crouchStepDistance = 2.0f;
+    public float crouchStepVolume = 0.2f;
+    public float crouchStepPitch = 1.0f;
+
+    private float _stepDistanceAccumulator = 0f;
+
     void Start()
     {
         _camera = Camera.main;
         _characterController = GetComponent<CharacterController>();
+        _audioSource = GetComponent<AudioSource>();
 
         _standingHeight = _characterController.height;
         _standingCenter = _characterController.center;
@@ -96,7 +138,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    public float GetJumpSpeedWithMultiplier()
+    /*public float GetJumpSpeedWithMultiplier()
     {
         if (_isCrouching)
         {
@@ -106,6 +148,19 @@ public class PlayerController : MonoBehaviour
         else
         {
             return jumpSpeed;
+        }
+    }*/
+
+    public float GetJumpHeightWithMultiplier()
+    {
+        if (_isCrouching)
+        {
+            return jumpHeight * crouchingJumpHeightMultiplier;
+
+        }
+        else
+        {
+            return jumpHeight;
         }
     }
 
@@ -149,12 +204,12 @@ public class PlayerController : MonoBehaviour
     private bool CanStandUp()
     {
         float radius = _characterController.radius;
-        float height = _standingHeight;
+        float halfSegment = Mathf.Max(0f, _standingHeight * 0.5f - radius);
 
         Vector3 center = transform.TransformPoint(_standingCenter);
 
-        Vector3 bottom = center + Vector3.up * radius;
-        Vector3 top = center + Vector3.up * (height - radius);
+        Vector3 bottom = center - transform.up * halfSegment;
+        Vector3 top = center + transform.up * halfSegment;
 
         return !Physics.CheckCapsule(
             bottom,
@@ -226,7 +281,7 @@ public class PlayerController : MonoBehaviour
                 direction += transform.right;
             }
 
-            _isGround = IsGround();
+            //_isGround = IsGround();
 
             /*if (_characterController.isGrounded)
             {
@@ -237,22 +292,42 @@ public class PlayerController : MonoBehaviour
 
             if (direction.magnitude > 0.1f)
             {
-                if (_isGround && Input.GetKeyDown(KeyCode.LeftShift))
+                // переключение на бег
+                /*if (_isGround && Input.GetKeyDown(KeyCode.LeftShift))
                 {
                     _isRun = !_isRun;
+                }*/
+
+                // бег с зажатой клавишей
+                if (_isGround && Input.GetKey(KeyCode.LeftShift))
+                {
+                    _isRun = true;
+                }
+                else
+                {
+                    _isRun = false;
                 }
 
                 Move(direction.normalized);
             }
-            else
+            /*else
             {
                 _isRun = false;
-            }
+            }*/
 
-            if (_isGround && Input.GetKeyDown(KeyCode.Space))
+            if (/*_isGround*/  _coyoteTimer > 0.0f && Input.GetKeyDown(KeyCode.Space))
             {
                 _isGround = false;
-                Push(Vector3.up * GetJumpSpeedWithMultiplier());
+                _groundCheckTimer = groundCheckCooldownAfterJump;
+                _coyoteTimer = 0.0f;
+
+                //Push(Vector3.up * GetJumpSpeedWithMultiplier());
+                // почему так?
+                // импульс смешивался с вертикальной скоростью (+ гашение) + с ускорением падения
+                // _fallSpeed позволяет задать именно скорость падения, а отрицательное значение дает прыжок - что ЛУЧШЕ
+                // подобная формула позволяет предскауемую высоту прыжка рассчитать - что ВАЖНО 
+                _fallSpeed = -Mathf.Sqrt(2f * gravity * GetJumpHeightWithMultiplier());
+                PlayJumpStart();
             }
         }
 
@@ -265,13 +340,87 @@ public class PlayerController : MonoBehaviour
             _fallSpeed = Mathf.Min(_fallSpeed + gravity * Time.deltaTime, maxFallSpeed);
         }
         _velocity = Vector3.Lerp(_velocity, Vector3.zero, Mathf.Clamp01(breakingSpeed * Time.deltaTime));
+
+        Vector3 previousPosition = transform.position;
+
         _characterController.Move((_velocity + Vector3.down * _fallSpeed) * Time.deltaTime);
+
+        Vector3 movementDelta = transform.position - previousPosition;
+
+        float horizontalDistance = new Vector2(
+            movementDelta.x,
+            movementDelta.z
+        ).magnitude;
 
         /*if (_characterController.isGrounded && _fallSpeed >= 0f)
         {
             _isGround = true;
         }*/
 
+        //_isGround = IsGround() && _velocity.y <= _fallSpeed;
+
+        /*_groundCheckTimer -= Time.deltaTime;
+
+        if (_groundCheckTimer <= 0f)
+        {
+            _isGround = IsGround();
+        }*/
+
+        if (_groundCheckTimer > 0f)
+        {
+            _groundCheckTimer -= Time.deltaTime;
+            _isGround = false;
+        }
+        else
+        {
+            _isGround = IsGround();
+        }
+
+        if (_isGround)
+        {
+            _coyoteTimer = coyoteTime;
+        }
+        else if (_groundCheckTimer <= 0f)
+        {
+            _coyoteTimer -= Time.deltaTime;
+        }
+
+        if (!_wasGrounded && _isGround)
+        {
+            // только что приземлились
+            _cameraLandingOffset = landingCameraOffset;
+            PlayJumpLand();
+        }
+
+        _wasGrounded = _isGround;
+
+        UpdateFootsteps(horizontalDistance);
+    }
+
+    private void UpdateFootsteps(float distance)
+    {
+        if (!_isGround)
+        {
+            _stepDistanceAccumulator = 0f;
+            return;
+        }
+
+        if (distance < 0.001f)
+            return;
+
+        _stepDistanceAccumulator += distance;
+
+        float stepDistance = _isCrouching
+            ? crouchStepDistance
+            : _isRun
+                ? runStepDistance
+                : walkStepDistance;
+
+        if (_stepDistanceAccumulator >= stepDistance)
+        {
+            _stepDistanceAccumulator -= stepDistance;
+            PlayFootstep();
+        }
     }
 
     void UpdateCrouching()
@@ -291,7 +440,7 @@ public class PlayerController : MonoBehaviour
 
         _characterController.center = targetCenter;
 
-        Vector3 targetCameraPosition = _isCrouching
+        /*Vector3 targetCameraPosition = _isCrouching
             ? _cameraCrouchingPosition
             : _cameraStandingPosition;
 
@@ -299,10 +448,62 @@ public class PlayerController : MonoBehaviour
             _camera.transform.localPosition,
             targetCameraPosition,
             crouchingTransitionSpeed * Time.deltaTime
+        );*/
+    }
+
+    void UpdateCameraEffects()
+    {
+        float targetHeight = _isCrouching ? crouchingHeight : _standingHeight;
+
+        float currentHeight = Mathf.Lerp(
+            _characterController.height,
+            targetHeight,
+            crouchingTransitionSpeed * Time.deltaTime
+        );
+
+        _characterController.height = currentHeight;
+
+        Vector3 targetCenter = _standingCenter;
+        targetCenter.y -= (_standingHeight - currentHeight) * 0.5f;
+
+        _characterController.center = targetCenter;
+
+        /*float targetJumpOffset = _isGround
+            ? 0f
+            : -Mathf.Sign(_fallSpeed) * jumpCameraOffset;
+
+        _cameraJumpOffset = Mathf.Lerp(
+            _cameraJumpOffset,
+            targetJumpOffset,
+            cameraEffectSpeed * Time.deltaTime
+        );*/
+
+        // приземление
+        _cameraLandingOffset = Mathf.Lerp(
+            _cameraLandingOffset,
+            0f,
+            cameraEffectSpeed * Time.deltaTime
+        );
+
+        _cameraEffectOffset = Vector3.up * _cameraLandingOffset;
+
+        UpdateCameraPosition();
+    }
+
+    void UpdateCameraPosition()
+    {
+        Vector3 targetPosition = _isCrouching
+            ? _cameraCrouchingPosition
+            : _cameraStandingPosition;
+
+        _camera.transform.localPosition = Vector3.Lerp(
+            _camera.transform.localPosition,
+            targetPosition + _cameraEffectOffset,
+            crouchingTransitionSpeed * Time.deltaTime
         );
     }
 
-    void UpdateCamera()
+    void UpdateCameraRotation()
     {
         if (mouseLook)
         {
@@ -312,10 +513,85 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    private void PlayFootstep()
+    {
+        if (_audioSource == null || footstepClips == null ||
+            footstepClips.Length == 0)
+            return;
+
+        AudioClip clip = footstepClips[
+            Random.Range(0, footstepClips.Length)
+        ];
+
+        if (clip != null)
+        {
+            float pitch = walkStepPitch;
+            if (_isCrouching)
+            {
+                pitch = crouchStepPitch;
+            }
+            else if (_isRun)
+            {
+                pitch = runStepPitch;
+            }
+
+            float volume = walkStepVolume;
+            if (_isCrouching)
+            {
+                volume = crouchStepVolume;
+            }
+            else if (_isRun)
+            {
+                volume = runStepVolume;
+            }
+
+            _audioSource.pitch = pitch;
+            _audioSource.volume = volume;
+            _audioSource.PlayOneShot(clip);
+        }
+    }
+
+    private void PlayJumpLand()
+    {
+        if (_audioSource == null || jumpLandClips == null ||
+            jumpLandClips.Length == 0)
+            return;
+
+        AudioClip clip = jumpLandClips[
+            Random.Range(0, jumpLandClips.Length)
+        ];
+
+        if (clip != null)
+        {
+            _audioSource.pitch = jumpLandPitch;
+            _audioSource.volume = jumpLandVolume;
+            _audioSource.PlayOneShot(clip);
+        }
+    }
+
+    private void PlayJumpStart()
+    {
+        if (_audioSource == null || jumpStartClips == null ||
+            jumpStartClips.Length == 0)
+            return;
+
+        AudioClip clip = jumpStartClips[
+            Random.Range(0, jumpStartClips.Length)
+        ];
+
+        if (clip != null)
+        {
+            _audioSource.pitch = jumpStartPitch;
+            _audioSource.volume = jumpStartVolume;
+            _audioSource.PlayOneShot(clip);
+        }
+    }
+
     void Update()
     {
         UpdateMovement();
         UpdateCrouching();
-        UpdateCamera();
+        UpdateCameraRotation();
+        UpdateCameraEffects();
     }
 }
