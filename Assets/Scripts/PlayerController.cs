@@ -6,33 +6,67 @@ public class PlayerController : MonoBehaviour
     private Camera _camera = null;
     private CharacterController _characterController = null;
 
-    [Header("Movement")]
+    public bool canControl = true;
+
+    [Header("Gravity")]
     public float gravity = 17.5f;
-    public float breakingSpeed = 7.5f;
-    public float movementSpeed = 60.0f;
-    public float seatedMovementSpeedMultiplier = 0.7f;
-    public float runMovementSpeedMultiplier = 1.3f;
-    public float jumpSpeed = 22.00f;
-    public float seatedJumpSpeedMultiplier = 0.7f;
     public float maxFallSpeed = 300.0f;
 
-    private Vector3 _velocity = Vector3.zero;
     private float _fallSpeed = 0.0f;
+
+    [Header("Movement")]
+    public float breakingSpeed = 7.5f;
+    public float movementSpeed = 60.0f;
+    public float runMovementSpeedMultiplier = 1.3f;
+
+    private Vector3 _velocity = Vector3.zero;
     private bool _isGround = false;
     private bool _isRun = false;
-    private bool _isSit = false;
+
+    [Header("Jumping")]
+    public float jumpSpeed = 22.00f;
+
+    [Header("Crouching")]
+    public float crouchingHeight = 0.6f;
+    public float crouchingMovementSpeedMultiplier = 0.7f;
+    public float crouchingJumpSpeedMultiplier = 0.7f;
+    public float crouchingTransitionSpeed = 8.0f;
+
+    private float _standingHeight;
+    private Vector3 _standingCenter;
+
+    private bool _isCrouching = false;
+
+    [Header("Ground Check")]
+    public float groundCheckRadius = 0.45f;
+    public float groundCheckDistance = 0.1f;
+    public LayerMask groundMask = ~0;
 
     [Header("Camera")]
     public float maxCameraRotationX = 89.0f;
     public float minCameraRotationX = -89.0f;
     public float mouseSensitivity = 9.0f;
+    public Vector3 baseCameraPosition = new Vector3(0, 0.5f, 0);
+    public bool mouseLook = true;
 
     private float _cameraRotationX = 0;
+    private Vector3 _cameraStandingPosition;
+    private Vector3 _cameraCrouchingPosition;
 
     void Start()
     {
         _camera = Camera.main;
         _characterController = GetComponent<CharacterController>();
+
+        _standingHeight = _characterController.height;
+        _standingCenter = _characterController.center;
+
+        _cameraStandingPosition = baseCameraPosition;
+
+        _cameraCrouchingPosition = baseCameraPosition;
+        _cameraCrouchingPosition.y -= _standingHeight - crouchingHeight;
+
+        _camera.transform.localPosition = baseCameraPosition;
     }
 
     public bool IsRun()
@@ -40,16 +74,16 @@ public class PlayerController : MonoBehaviour
         return _isRun;
     }
 
-    public bool IsSit()
+    public bool IsCrouching()
     {
-        return _isSit;
+        return _isCrouching;
     }
 
     public float GetMovementSpeedWithMultiplier()
     {
-        if (_isSit)
+        if (_isCrouching)
         {
-            return movementSpeed * seatedMovementSpeedMultiplier;
+            return movementSpeed * crouchingMovementSpeedMultiplier;
 
         }
         else if (_isRun)
@@ -64,9 +98,9 @@ public class PlayerController : MonoBehaviour
 
     public float GetJumpSpeedWithMultiplier()
     {
-        if (_isSit)
+        if (_isCrouching)
         {
-            return jumpSpeed * seatedJumpSpeedMultiplier;
+            return jumpSpeed * crouchingJumpSpeedMultiplier;
 
         }
         else
@@ -84,11 +118,6 @@ public class PlayerController : MonoBehaviour
     {
         _velocity += force;
     }
-
-    [Header("Ground Check")]
-    public float groundCheckRadius = 0.45f;
-    public float groundCheckDistance = 0.1f;
-    public LayerMask groundMask = ~0;
 
     void OnDrawGizmosSelected()
     {
@@ -114,6 +143,26 @@ public class PlayerController : MonoBehaviour
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(end, groundCheckRadius);
 
+
+    }
+
+    private bool CanStandUp()
+    {
+        float radius = _characterController.radius;
+        float height = _standingHeight;
+
+        Vector3 center = transform.TransformPoint(_standingCenter);
+
+        Vector3 bottom = center + Vector3.up * radius;
+        Vector3 top = center + Vector3.up * (height - radius);
+
+        return !Physics.CheckCapsule(
+            bottom,
+            top,
+            radius * 0.95f,
+            groundMask,
+            QueryTriggerInteraction.Ignore
+        );
     }
 
     private bool IsGround()
@@ -143,53 +192,68 @@ public class PlayerController : MonoBehaviour
 
     void UpdateMovement()
     {
-        Vector3 direction = Vector3.zero;
-
-        if (Input.GetKey(KeyCode.W))
+        if (Input.GetKey(KeyCode.LeftControl))
         {
-            direction += transform.forward;
-        }
-        else if (Input.GetKey(KeyCode.S))
-        {
-            direction -= transform.forward;
-        }
-
-        if (Input.GetKey(KeyCode.A))
-        {
-            direction -= transform.right;
-        }
-        else if (Input.GetKey(KeyCode.D))
-        {
-            direction += transform.right;
-        }
-
-        _isGround = IsGround();
-
-        /*if (_characterController.isGrounded)
-        {
-            _isGround = true;
-        }*/
-
-        //_isGround = _characterController.isGrounded;
-
-        if (direction.magnitude > 0.1f)
-        {
-            if (_isGround && Input.GetKeyDown(KeyCode.LeftShift))
-            {
-                _isRun = !_isRun;
-            }
-
-            Move(direction.normalized);
+            _isCrouching = true;
         }
         else
         {
-            _isRun = false;
+            if (CanStandUp() && _isCrouching && _isGround)
+            {
+                _isCrouching = false;
+            }
         }
 
-        if (_isGround && Input.GetKeyDown(KeyCode.Space))
+        if (canControl)
         {
-            _isGround = false;
-            Push(Vector3.up * GetJumpSpeedWithMultiplier());
+            Vector3 direction = Vector3.zero;
+
+            if (Input.GetKey(KeyCode.W))
+            {
+                direction += transform.forward;
+            }
+            else if (Input.GetKey(KeyCode.S))
+            {
+                direction -= transform.forward;
+            }
+
+            if (Input.GetKey(KeyCode.A))
+            {
+                direction -= transform.right;
+            }
+            else if (Input.GetKey(KeyCode.D))
+            {
+                direction += transform.right;
+            }
+
+            _isGround = IsGround();
+
+            /*if (_characterController.isGrounded)
+            {
+                _isGround = true;
+            }*/
+
+            //_isGround = _characterController.isGrounded;
+
+            if (direction.magnitude > 0.1f)
+            {
+                if (_isGround && Input.GetKeyDown(KeyCode.LeftShift))
+                {
+                    _isRun = !_isRun;
+                }
+
+                Move(direction.normalized);
+            }
+            else
+            {
+                _isRun = false;
+            }
+
+            if (_isGround && Input.GetKeyDown(KeyCode.Space))
+            {
+                _isGround = false;
+                Push(Vector3.up * GetJumpSpeedWithMultiplier());
+            }
         }
 
         if (_isGround)
@@ -210,16 +274,48 @@ public class PlayerController : MonoBehaviour
 
     }
 
+    void UpdateCrouching()
+    {
+        float targetHeight = _isCrouching ? crouchingHeight : _standingHeight;
+
+        float currentHeight = Mathf.Lerp(
+            _characterController.height,
+            targetHeight,
+            crouchingTransitionSpeed * Time.deltaTime
+        );
+
+        _characterController.height = currentHeight;
+
+        Vector3 targetCenter = _standingCenter;
+        targetCenter.y -= (_standingHeight - currentHeight) * 0.5f;
+
+        _characterController.center = targetCenter;
+
+        Vector3 targetCameraPosition = _isCrouching
+            ? _cameraCrouchingPosition
+            : _cameraStandingPosition;
+
+        _camera.transform.localPosition = Vector3.Lerp(
+            _camera.transform.localPosition,
+            targetCameraPosition,
+            crouchingTransitionSpeed * Time.deltaTime
+        );
+    }
+
     void UpdateCamera()
     {
-        transform.eulerAngles += Vector3.up * Input.GetAxis("Mouse X") * mouseSensitivity;
-        _cameraRotationX = Mathf.Clamp(_cameraRotationX - Input.GetAxis("Mouse Y") * mouseSensitivity, minCameraRotationX, maxCameraRotationX);
-        _camera.transform.localEulerAngles = new Vector3(_cameraRotationX, 0, 0);
+        if (mouseLook)
+        {
+            transform.eulerAngles += Vector3.up * Input.GetAxis("Mouse X") * mouseSensitivity;
+            _cameraRotationX = Mathf.Clamp(_cameraRotationX - Input.GetAxis("Mouse Y") * mouseSensitivity, minCameraRotationX, maxCameraRotationX);
+            _camera.transform.localEulerAngles = new Vector3(_cameraRotationX, 0, 0);
+        }
     }
 
     void Update()
     {
         UpdateMovement();
+        UpdateCrouching();
         UpdateCamera();
     }
 }

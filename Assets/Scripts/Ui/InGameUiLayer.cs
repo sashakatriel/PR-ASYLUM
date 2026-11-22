@@ -6,7 +6,7 @@ public class InGameUiLayer : IUiLayer
     {
         base.Show();
 
-        inGameMenu.SetActive(false);
+        HideInGameMenu();
     }
 
     public override void Hide()
@@ -21,9 +21,35 @@ public class InGameUiLayer : IUiLayer
 
     }
 
-    public void OnResumeButtonClick()
+    public void ToggleInGameMenu()
+    {
+        if (inGameMenu.activeSelf)
+        {
+            HideInGameMenu();
+        }
+        else
+        {
+            ShowInGameMenu();
+        }
+    }
+
+    public void ShowInGameMenu()
+    {
+        inGameMenu.SetActive(true);
+        Cursor.lockState = CursorLockMode.None;
+        gameController.playerController.mouseLook = false;
+    }
+
+    public void HideInGameMenu()
     {
         inGameMenu.SetActive(false);
+        Cursor.lockState = CursorLockMode.Locked;
+        gameController.playerController.mouseLook = true;
+    }
+
+    public void OnResumeButtonClick()
+    {
+        HideInGameMenu();
     }
 
     public void OnToMainMenuButtonClick()
@@ -35,7 +61,7 @@ public class InGameUiLayer : IUiLayer
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            inGameMenu.SetActive(!inGameMenu.activeSelf);
+            ToggleInGameMenu();
         }
     }
 }
