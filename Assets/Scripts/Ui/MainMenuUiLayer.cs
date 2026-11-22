@@ -25,6 +25,7 @@ public class MainMenuUiLayer : IUiLayer
     public void OnPlayButtonClick()
     {
         uiController.ShowLayer(uiController.inGameUiLayer);
+        gameController.StartGame();
     }
 
     public void OnExitButtonClick()

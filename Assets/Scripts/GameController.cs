@@ -14,6 +14,8 @@ public class GameController : MonoBehaviour
 
     void Start()
     {
+        playerController.enabled = false;
+
         uiController.Initialize();
         //uiController.mainMenuUiLayer.Show();
         uiController.ShowLayer(uiController.mainMenuUiLayer);
@@ -22,6 +24,11 @@ public class GameController : MonoBehaviour
     void Update()
     {
 
+    }
+
+    public void StartGame()
+    {
+        playerController.enabled = true;
     }
 
     public void PlayAudioClipEffect(AudioClipEffect audioClipEffect)

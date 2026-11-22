@@ -6843,7 +6843,7 @@ Transform:
   m_GameObject: {fileID: 1438314270}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 0}
+  m_LocalPosition: {x: -2, y: 7.72, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6865,12 +6865,19 @@ MonoBehaviour:
   gravity: 17.5
   breakingSpeed: 7.5
   movementSpeed: 60
-  runSpeed: 90
+  seatedMovementSpeedMultiplier: 0.7
+  runMovementSpeedMultiplier: 1.3
   jumpSpeed: 22
+  seatedJumpSpeedMultiplier: 0.7
   maxFallSpeed: 300
   maxCameraRotationX: 89
   minCameraRotationX: -89
   mouseSensitivity: 9
+  groundCheckRadius: 0.45
+  groundCheckDistance: 0.05
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 1
 --- !u!143 &1438314276
 CharacterController:
   m_ObjectHideFlags: 0
@@ -6893,7 +6900,7 @@ CharacterController:
   m_Radius: 0.5
   m_SlopeLimit: 45
   m_StepOffset: 0.3
-  m_SkinWidth: 0.08
+  m_SkinWidth: 0.01
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1508721554
