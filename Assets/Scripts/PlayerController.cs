@@ -46,6 +46,7 @@ public class PlayerController : MonoBehaviour
     public float groundCheckRadius = 0.45f;
     public float groundCheckDistance = 0.1f;
     public LayerMask groundMask = ~0;
+    public LayerMask waterMask = ~0;
     public float groundCheckCooldownAfterJump = 0.12f; // длительность блокировки проверки земли после прыжка
 
     private float _groundCheckTimer = 0f;
@@ -93,6 +94,28 @@ public class PlayerController : MonoBehaviour
     public float crouchStepPitch = 1.0f;
 
     private float _stepDistanceAccumulator = 0f;
+
+    [Header("Water footsteps")]
+    public AudioClip[] waterJumpLandClips;
+    public float waterJumpLandVolume = 0.4f;
+    public float waterJumpLandPitch = 1.0f;
+
+    public AudioClip[] waterJumpStartClips;
+    public float waterJumpStartVolume = 0.4f;
+    public float waterJumpStartPitch = 1.0f;
+
+    public AudioClip[] waterFootstepClips;
+    public float waterWalkStepDistance = 3.0f;
+    public float waterWalkStepVolume = 0.4f;
+    public float waterWalkStepPitch = 1.0f;
+
+    public float waterRunStepDistance = 3.0f;
+    public float waterRunStepVolume = 0.6f;
+    public float waterRunStepPitch = 1.0f;
+
+    public float waterCrouchStepDistance = 2.0f;
+    public float waterCrouchStepVolume = 0.2f;
+    public float waterCrouchStepPitch = 1.0f;
 
     void Start()
     {
@@ -245,6 +268,22 @@ public class PlayerController : MonoBehaviour
         );
     }
 
+    bool IsWaterGround()
+    {
+        Vector3 origin = transform.position;
+
+        if (Physics.Raycast(
+            origin,
+            Vector3.down,
+            out RaycastHit hit,
+            (_characterController.height / 2) + groundCheckDistance, waterMask, QueryTriggerInteraction.Ignore))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
     void UpdateMovement()
     {
         if (Input.GetKey(KeyCode.LeftControl))
@@ -389,6 +428,7 @@ public class PlayerController : MonoBehaviour
         {
             // только что приземлились
             _cameraLandingOffset = landingCameraOffset;
+
             PlayJumpLand();
         }
 
@@ -515,74 +555,65 @@ public class PlayerController : MonoBehaviour
 
     private void PlayFootstep()
     {
-        if (_audioSource == null || footstepClips == null ||
-            footstepClips.Length == 0)
-            return;
 
-        AudioClip clip = footstepClips[
-            Random.Range(0, footstepClips.Length)
-        ];
+        bool isWaterGround = IsWaterGround();
 
-        if (clip != null)
+        float pitch = isWaterGround ? waterWalkStepPitch : walkStepPitch;
+        if (_isCrouching)
         {
-            float pitch = walkStepPitch;
-            if (_isCrouching)
-            {
-                pitch = crouchStepPitch;
-            }
-            else if (_isRun)
-            {
-                pitch = runStepPitch;
-            }
-
-            float volume = walkStepVolume;
-            if (_isCrouching)
-            {
-                volume = crouchStepVolume;
-            }
-            else if (_isRun)
-            {
-                volume = runStepVolume;
-            }
-
-            _audioSource.pitch = pitch;
-            _audioSource.volume = volume;
-            _audioSource.PlayOneShot(clip);
+            pitch = isWaterGround ? waterCrouchStepPitch : crouchStepPitch;
         }
+        else if (_isRun)
+        {
+            pitch = isWaterGround ? waterRunStepPitch : runStepPitch;
+        }
+
+        float volume = isWaterGround ? waterWalkStepVolume : walkStepVolume;
+        if (_isCrouching)
+        {
+            volume = isWaterGround ? waterCrouchStepVolume : crouchStepVolume;
+        }
+        else if (_isRun)
+        {
+            volume = isWaterGround ? waterRunStepVolume : runStepVolume;
+        }
+
+
+        PlayRandomClip(isWaterGround ? waterFootstepClips : footstepClips, pitch, volume);
     }
 
     private void PlayJumpLand()
     {
-        if (_audioSource == null || jumpLandClips == null ||
-            jumpLandClips.Length == 0)
-            return;
+        bool isWaterGround = IsWaterGround();
 
-        AudioClip clip = jumpLandClips[
-            Random.Range(0, jumpLandClips.Length)
-        ];
-
-        if (clip != null)
-        {
-            _audioSource.pitch = jumpLandPitch;
-            _audioSource.volume = jumpLandVolume;
-            _audioSource.PlayOneShot(clip);
-        }
+        PlayRandomClip(isWaterGround ? waterJumpLandClips : jumpLandClips,
+            isWaterGround ? waterJumpLandPitch : jumpLandPitch, isWaterGround ? waterJumpLandVolume : jumpLandVolume
+        );
     }
 
     private void PlayJumpStart()
     {
-        if (_audioSource == null || jumpStartClips == null ||
-            jumpStartClips.Length == 0)
+        bool isWaterGround = IsWaterGround();
+
+        PlayRandomClip(isWaterGround ? waterJumpStartClips : jumpStartClips,
+            isWaterGround ? waterJumpStartPitch : jumpStartPitch, isWaterGround ? waterJumpStartVolume : jumpStartVolume
+        );
+    }
+
+    private void PlayRandomClip(AudioClip[] clips, float pitch, float volume)
+    {
+        if (_audioSource == null || clips == null ||
+           clips.Length == 0)
             return;
 
-        AudioClip clip = jumpStartClips[
-            Random.Range(0, jumpStartClips.Length)
+        AudioClip clip = clips[
+            Random.Range(0, clips.Length)
         ];
 
         if (clip != null)
         {
-            _audioSource.pitch = jumpStartPitch;
-            _audioSource.volume = jumpStartVolume;
+            _audioSource.pitch = pitch;
+            _audioSource.volume = volume;
             _audioSource.PlayOneShot(clip);
         }
     }
