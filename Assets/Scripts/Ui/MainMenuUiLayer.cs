@@ -5,11 +5,13 @@ public class MainMenuUiLayer : IUiLayer
     public override void Show()
     {
         base.Show();
+        gameController.musicBackground.Play();
     }
 
     public override void Hide()
     {
         base.Hide();
+        gameController.musicBackground.Stop();
     }
 
     void Start()

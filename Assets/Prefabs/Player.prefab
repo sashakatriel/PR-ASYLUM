@@ -292,10 +292,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   gameController: {fileID: 0}
-  health: 100
-  fallImpactHeight: 5.75
+  fallImpactHeight: 5.25
+  deathClip: {fileID: 8300000, guid: e6a834f4b21037e42a88fcde6662a630, type: 3}
+  deathVolume: 0.4
+  deathPitch: 1
+  damageClips:
+  - {fileID: 8300000, guid: 2baceacd4e8da4d4293aa83bac54a7b7, type: 3}
+  - {fileID: 8300000, guid: 75a799c143a1fe24b83209a6389fb0d8, type: 3}
+  - {fileID: 8300000, guid: cd8d9856c9b203c4383ecc671523f5bf, type: 3}
+  damageVolume: 0.4
+  damagePitch: 1
   waterFootstepEffect: {fileID: 764326837082769329, guid: 2f2f8b898abb93b479c60900cc6eaeb2, type: 3}
-  canControl: 1
+  canControl: 0
   gravity: 43.5
   maxFallSpeed: 35
   breakingSpeed: 7.5
@@ -354,7 +362,7 @@ MonoBehaviour:
   runStepVolume: 0.6
   runStepPitch: 1
   crouchStepDistance: 2
-  crouchStepVolume: 0.2
+  crouchStepVolume: 0.1567
   crouchStepPitch: 1
   waterJumpLandClips:
   - {fileID: 8300000, guid: 0c65c34d499c17a42a643d5727eff438, type: 3}
@@ -386,6 +394,15 @@ MonoBehaviour:
   flashlightClip: {fileID: 8300000, guid: bccc134065bdea145b49dfea9e48b1bb, type: 3}
   flashlightVolume: 0.333
   flashlightPitch: 1
+  ladderFacingThreshold: 0.35
+  ladderLookThreshold: 0.25
+  ladderStepClips:
+  - {fileID: 8300000, guid: 33685c09269ef2b4f90aa95682c0fbcd, type: 3}
+  - {fileID: 8300000, guid: f3b2b94df7ea00540aa0d15cd76feeae, type: 3}
+  - {fileID: 8300000, guid: e0d703f935e63d04488ce7ff534d62d2, type: 3}
+  ladderStepDistance: 1.65
+  ladderStepVolume: 0.9
+  ladderStepPitch: 1
 --- !u!82 &2432860159117701501
 AudioSource:
   m_ObjectHideFlags: 0

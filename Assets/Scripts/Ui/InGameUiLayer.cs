@@ -33,12 +33,16 @@ public class InGameUiLayer : IUiLayer
     public float iconFadeDuration = 0.333f;
     public float iconBaseAlpha = 0.7f;
 
+    public GameObject inGameMenu;
+    public GameObject mainScreen;
+    public GameObject deathScreen;
+
     private float CurrentVignetteAlpha()
     {
         float alpha = Mathf.Lerp(
-           iconBaseAlpha,
+            iconBaseAlpha,
             0f,
-            Mathf.Clamp01(100f / Mathf.Max(gameController.playerController.health, 0.001f))
+            Mathf.Clamp01(Mathf.Max(gameController.playerController.health, 0.001f) / 100.0f)
         );
 
         //Debug.Log(alpha);
@@ -111,13 +115,25 @@ public class InGameUiLayer : IUiLayer
     {
         healthLabel.text = ((int)health).ToString();
 
-        if (_vignetteCoroutine != null)
-            return;
+        if (_vignetteCoroutine == null)
+        {
+            Color color = vignetteImage.color;
+            color.a = CurrentVignetteAlpha();
+            vignetteImage.color = color;
+        }
 
-        Color color = vignetteImage.color;
-        color.a = CurrentVignetteAlpha();
+        if (health < 1.0f)
+        {
+            Die();
+        }
+    }
 
-        vignetteImage.color = color;
+    public void Die()
+    {
+        deathScreen.SetActive(true);
+        mainScreen.SetActive(false);
+        gameController.playerController.mouseLook = false;
+        gameController.playerController.canControl = false;
     }
 
     public void UpdatePoseStatusBar(bool isStanding)
@@ -210,14 +226,14 @@ public class InGameUiLayer : IUiLayer
         base.Show();
 
         HideInGameMenu();
+        deathScreen.SetActive(false);
+        mainScreen.SetActive(true);
     }
 
     public override void Hide()
     {
         base.Hide();
     }
-
-    public GameObject inGameMenu;
 
     void Start()
     {

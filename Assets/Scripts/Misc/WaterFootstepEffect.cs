@@ -4,6 +4,8 @@ using UnityEngine;
 public class WaterFootstepEffect : MonoBehaviour
 {
     [Header("Animation")]
+    //public Texture2D[] textures;
+
     public float lifetime = 0.6f;
 
     public float startSize = 0.2f;
@@ -23,8 +25,12 @@ public class WaterFootstepEffect : MonoBehaviour
         _material = renderer.material;
         _color = _material.color;
 
-        transform.localScale = Vector3.one * startSize;
-        UpdateAlpha(startAlpha);
+        //_material.SetTexture("_MainTex", textures[Random.Range(0, textures.Length)]);
+
+        transform.localScale = Vector3.one * Random.Range(startSize * 0.7f, startSize * 1.0f);
+        transform.localEulerAngles += Vector3.up * Random.Range(0f, 360.0f);
+
+        UpdateAlpha(Random.Range(startAlpha * 0.7f, startAlpha * 1.0f));
     }
 
     void Update()
@@ -33,8 +39,8 @@ public class WaterFootstepEffect : MonoBehaviour
 
         float progress = Mathf.Clamp01(_timer / lifetime);
 
-        float size = Mathf.Lerp(startSize, endSize, progress);
-        float alpha = Mathf.Lerp(startAlpha, endAlpha, progress);
+        float size = Mathf.Lerp(transform.localScale.x, endSize, progress);
+        float alpha = Mathf.Lerp(_color.a, endAlpha, progress);
 
         transform.localScale = Vector3.one * size;
 

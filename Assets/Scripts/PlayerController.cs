@@ -5,13 +5,31 @@ public class PlayerController : MonoBehaviour
 {
     public GameController gameController;
 
+    //[Header("Health")]
+    public float health
+    {
+        get
+        {
+            return _health;
+        }
+        set
+        {
+            _health = Mathf.Clamp(value, 0, 100);
+        }
+    }
     [Header("Health")]
-    public float health = 100;
     public float fallImpactHeight = 5.75f;
+    public AudioClip deathClip;
+    public float deathVolume = 0.4f;
+    public float deathPitch = 1.0f;
+    public AudioClip[] damageClips;
+    public float damageVolume = 0.4f;
+    public float damagePitch = 1.0f;
 
     private Camera _camera = null;
     private CharacterController _characterController = null;
     private AudioSource _audioSource = null;
+    private float _health = 100;
 
     [Header("Settings")]
     public GameObject waterFootstepEffect;
@@ -128,8 +146,30 @@ public class PlayerController : MonoBehaviour
     [Header("Ladder")]
     public float ladderFacingThreshold = 0.35f;
     public float ladderLookThreshold = 0.15f;
+    public AudioClip[] ladderStepClips;
+    public float ladderStepDistance = 0.8f;
+    public float ladderStepVolume = 0.4f;
+    public float ladderStepPitch = 1.0f;
 
     private Ladder _currentLadder = null;
+    private float _ladderStepAccumulator = 0f;
+
+    public void TakeDamage(float damage)
+    {
+        health -= damage;
+
+        (gameController.uiController.inGameUiLayer as InGameUiLayer).UpdateHealth(health);
+        (gameController.uiController.inGameUiLayer as InGameUiLayer).TakeDamage();
+
+        if (health >= 1)
+        {
+            PlayRandomClip(damageClips, damagePitch, damageVolume);
+        }
+        else
+        {
+            PlayClip(deathClip, deathPitch, deathVolume, true);
+        }
+    }
 
     void OnTriggerEnter(Collider other)
     {
@@ -143,6 +183,8 @@ public class PlayerController : MonoBehaviour
 
                 _wasGrounded = true;
                 _isGround = true;
+
+                _ladderStepAccumulator = ladderStepDistance * 0.8f;
             }
         }
     }
@@ -188,6 +230,9 @@ public class PlayerController : MonoBehaviour
         _camera.transform.localPosition = baseCameraPosition;
 
         _stepDistanceAccumulator = walkStepDistance * 0.85f;
+
+        //_wasGrounded = true;
+        //_isGround = true;
     }
 
     public bool IsRun()
@@ -491,7 +536,6 @@ public class PlayerController : MonoBehaviour
         {
             // только что приземлились
             _cameraLandingOffset = landingCameraOffset;
-
             PlayJumpLand();
         }
 
@@ -724,11 +768,8 @@ public class PlayerController : MonoBehaviour
             if (fallHeight >= fallImpactHeight)
             {
                 float damage = 25;
-                health -= Random.Range(damage * 0.7f, damage * 1.3f);
-                health = Mathf.Clamp(health, 0, 100);
-
-                (gameController.uiController.inGameUiLayer as InGameUiLayer).UpdateHealth(health);
-                (gameController.uiController.inGameUiLayer as InGameUiLayer).TakeDamage();
+                damage = Random.Range(damage * 0.7f, damage * 1.3f);
+                TakeDamage(damage);
             }
         }
 
@@ -787,8 +828,10 @@ public class PlayerController : MonoBehaviour
         PlayRandomClip(isWaterGround ? waterJumpStartClips : jumpStartClips, pitch, volume);
     }
 
-    private void PlayRandomClip(AudioClip[] clips, float pitch, float volume)
+    private void PlayRandomClip(AudioClip[] clips, float pitch, float volume, bool important = false)
     {
+        if (!canControl && !important) return;
+
         if (_audioSource == null || clips == null ||
            clips.Length == 0)
             return;
@@ -805,9 +848,24 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    private void PlayClip(AudioClip clip, float pitch, float volume, bool important = false)
+    {
+        if (!canControl && !important) return;
+
+        if (_audioSource == null || clip == null)
+            return;
+
+        if (clip != null)
+        {
+            _audioSource.pitch = pitch;
+            _audioSource.volume = volume;
+            _audioSource.PlayOneShot(clip);
+        }
+    }
+
     void UpdateTorch()
     {
-        if (gameController.gameState.hasTorch)
+        if (gameController.gameState.hasTorch && canControl)
         {
             if (Input.GetKeyDown(KeyCode.F))
             {
@@ -825,6 +883,8 @@ public class PlayerController : MonoBehaviour
 
     private bool UpdateLadderMovement()
     {
+        if (!canControl) return false;
+
         if (_currentLadder == null)
             return false;
 
@@ -880,7 +940,7 @@ public class PlayerController : MonoBehaviour
             transform.right * sideInput;*/
 
         Vector3 horizontalMovement =
-            transform.forward * forwardInput +
+            _camera.transform.forward * forwardInput +
             transform.right * sideInput;
 
         // Скорость
@@ -888,18 +948,47 @@ public class PlayerController : MonoBehaviour
             Vector3.up * verticalMovement +
             horizontalMovement;
 
+        movement = Vector3.ClampMagnitude(movement, 1f);
+
         _velocity = Vector3.zero;
         _fallSpeed = 0f;
         _coyoteTimer = 0f;
         _isRun = false;
 
+        Vector3 previousPosition = transform.position;
+
         _characterController.Move(
             movement * _currentLadder.climbSpeed * Time.deltaTime
         );
 
+        float verticalDistance = transform.position.y - previousPosition.y;
+
+        UpdateLadderFootsteps(verticalDistance);
+
         return true;
     }
 
+    private void UpdateLadderFootsteps(float verticalDistance)
+    {
+        if (Mathf.Abs(verticalDistance) < 0.001f)
+        {
+            _ladderStepAccumulator = 0f;
+            return;
+        }
+
+        _ladderStepAccumulator += Mathf.Abs(verticalDistance);
+
+        if (_ladderStepAccumulator >= ladderStepDistance)
+        {
+            _ladderStepAccumulator -= ladderStepDistance;
+
+            PlayRandomClip(
+                ladderStepClips,
+                ladderStepPitch,
+                ladderStepVolume
+            );
+        }
+    }
 
     void Update()
     {
