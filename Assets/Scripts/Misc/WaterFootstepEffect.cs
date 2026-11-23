@@ -27,10 +27,10 @@ public class WaterFootstepEffect : MonoBehaviour
 
         //_material.SetTexture("_MainTex", textures[Random.Range(0, textures.Length)]);
 
-        transform.localScale = Vector3.one * Random.Range(startSize * 0.7f, startSize * 1.0f);
-        transform.localEulerAngles += Vector3.up * Random.Range(0f, 360.0f);
+        transform.localScale = Vector3.one * CustomRandom.Range(startSize * 0.7f, startSize * 1.0f);
+        transform.localEulerAngles += Vector3.up * CustomRandom.Rotation(0f, 360.0f, 20.0f);
 
-        UpdateAlpha(Random.Range(startAlpha * 0.7f, startAlpha * 1.0f));
+        UpdateAlpha(CustomRandom.Range(startAlpha * 0.7f, startAlpha * 1.0f));
     }
 
     void Update()

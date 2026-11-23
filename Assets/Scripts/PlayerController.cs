@@ -17,6 +17,7 @@ public class PlayerController : MonoBehaviour
             _health = Mathf.Clamp(value, 0, 100);
         }
     }
+
     [Header("Health")]
     public float fallImpactHeight = 5.75f;
     public AudioClip deathClip;
@@ -29,7 +30,10 @@ public class PlayerController : MonoBehaviour
     private Camera _camera = null;
     private CharacterController _characterController = null;
     private AudioSource _audioSource = null;
+    [SerializeField]
     private float _health = 100;
+    private int _lastDamageClipIndex = 0;
+
 
     [Header("Settings")]
     public GameObject waterFootstepEffect;
@@ -103,7 +107,13 @@ public class PlayerController : MonoBehaviour
 
     [Header("Footsteps")]
     public AudioClip[] jumpLandClips;
+    public float jumpLandVolume = 0.4f;
+    public float jumpLandPitch = 1.0f;
+
     public AudioClip[] jumpStartClips;
+    public float jumpStartVolume = 0.4f;
+    public float jumpStartPitch = 1.0f;
+
     public AudioClip[] footstepClips;
     public float walkStepDistance = 3.0f;
     public float walkStepVolume = 0.4f;
@@ -119,9 +129,19 @@ public class PlayerController : MonoBehaviour
 
     private float _stepDistanceAccumulator = 0f;
 
+    private int _lastJumpLandClipIndex = 0;
+    private int _lastJumpStartClipIndex = 0;
+    private int _lastFootstepClipIndex = 0;
+
     [Header("Water footsteps")]
     public AudioClip[] waterJumpLandClips;
+    public float waterJumpLandVolume = 0.4f;
+    public float waterJumpLandPitch = 1.0f;
+
     public AudioClip[] waterJumpStartClips;
+    public float waterJumpStartVolume = 0.4f;
+    public float waterJumpStartPitch = 1.0f;
+
     public AudioClip[] waterFootstepClips;
     public float waterWalkStepDistance = 3.0f;
     public float waterWalkStepVolume = 0.4f;
@@ -135,6 +155,9 @@ public class PlayerController : MonoBehaviour
     public float waterCrouchStepVolume = 0.2f;
     public float waterCrouchStepPitch = 1.0f;
 
+    private int _lastWaterJumpLandClipIndex = 0;
+    private int _lastWaterJumpStartClipIndex = 0;
+    private int _lastWaterFootstepClipIndex = 0;
 
     [Header("Torch flashlight")]
     public Light flashlight = null;
@@ -153,6 +176,7 @@ public class PlayerController : MonoBehaviour
 
     private Ladder _currentLadder = null;
     private float _ladderStepAccumulator = 0f;
+    private int _lastLadderStepClipIndex = 0;
 
     public void TakeDamage(float damage)
     {
@@ -163,7 +187,7 @@ public class PlayerController : MonoBehaviour
 
         if (health >= 1)
         {
-            PlayRandomClip(damageClips, damagePitch, damageVolume);
+            PlayRandomClip(damageClips, damagePitch, damageVolume, ref _lastDamageClipIndex);
         }
         else
         {
@@ -746,8 +770,10 @@ public class PlayerController : MonoBehaviour
             volume = isWaterGround ? waterRunStepVolume : runStepVolume;
         }
 
-
-        PlayRandomClip(isWaterGround ? waterFootstepClips : footstepClips, pitch, volume);
+        if (isWaterGround)
+            PlayRandomClip(waterFootstepClips, pitch, volume, ref _lastWaterFootstepClipIndex);
+        else
+            PlayRandomClip(footstepClips, pitch, volume, ref _lastFootstepClipIndex);
     }
 
     private void PlayJumpLand()
@@ -773,27 +799,14 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        float pitch = isWaterGround ? waterWalkStepPitch : walkStepPitch;
-        if (_isCrouching)
-        {
-            pitch = isWaterGround ? waterCrouchStepPitch : crouchStepPitch;
-        }
-        else if (_isRun)
-        {
-            pitch = isWaterGround ? waterRunStepPitch : runStepPitch;
-        }
+        float pitch = isWaterGround ? waterJumpLandPitch : jumpLandPitch;
+        float volume = isWaterGround ? waterJumpLandVolume : jumpLandVolume;
+        
 
-        float volume = isWaterGround ? waterWalkStepVolume : walkStepVolume;
-        if (_isCrouching)
-        {
-            volume = isWaterGround ? waterCrouchStepVolume : crouchStepVolume;
-        }
-        else if (_isRun)
-        {
-            volume = isWaterGround ? waterRunStepVolume : runStepVolume;
-        }
-
-        PlayRandomClip(isWaterGround ? waterJumpLandClips : jumpLandClips, pitch, volume);
+        if (isWaterGround)
+            PlayRandomClip(waterJumpLandClips, pitch, volume, ref _lastWaterJumpLandClipIndex);
+        else
+            PlayRandomClip(jumpLandClips, pitch, volume, ref _lastJumpLandClipIndex);
     }
 
     private void PlayJumpStart()
@@ -805,30 +818,16 @@ public class PlayerController : MonoBehaviour
             CreateWaterFootstepEffect();
         }
 
-        float pitch = isWaterGround ? waterWalkStepPitch : walkStepPitch;
-        if (_isCrouching)
-        {
-            pitch = isWaterGround ? waterCrouchStepPitch : crouchStepPitch;
-        }
-        else if (_isRun)
-        {
-            pitch = isWaterGround ? waterRunStepPitch : runStepPitch;
-        }
+        float pitch = isWaterGround ? waterJumpStartPitch : jumpStartPitch;
+        float volume = isWaterGround ? waterJumpStartVolume : jumpStartVolume;
 
-        float volume = isWaterGround ? waterWalkStepVolume : walkStepVolume;
-        if (_isCrouching)
-        {
-            volume = isWaterGround ? waterCrouchStepVolume : crouchStepVolume;
-        }
-        else if (_isRun)
-        {
-            volume = isWaterGround ? waterRunStepVolume : runStepVolume;
-        }
-
-        PlayRandomClip(isWaterGround ? waterJumpStartClips : jumpStartClips, pitch, volume);
+        if (isWaterGround)
+            PlayRandomClip(waterJumpStartClips, pitch, volume, ref _lastWaterJumpStartClipIndex);
+        else
+            PlayRandomClip(jumpStartClips, pitch, volume, ref _lastJumpStartClipIndex);
     }
 
-    private void PlayRandomClip(AudioClip[] clips, float pitch, float volume, bool important = false)
+    private void PlayRandomClip(AudioClip[] clips, float pitch, float volume, ref int lastIndex, bool important = false)
     {
         if (!canControl && !important) return;
 
@@ -837,7 +836,7 @@ public class PlayerController : MonoBehaviour
             return;
 
         AudioClip clip = clips[
-            Random.Range(0, clips.Length)
+            CustomRandom.Range(0, clips.Length, ref lastIndex)
         ];
 
         if (clip != null)
@@ -985,7 +984,8 @@ public class PlayerController : MonoBehaviour
             PlayRandomClip(
                 ladderStepClips,
                 ladderStepPitch,
-                ladderStepVolume
+                ladderStepVolume,
+                ref _lastLadderStepClipIndex
             );
         }
     }

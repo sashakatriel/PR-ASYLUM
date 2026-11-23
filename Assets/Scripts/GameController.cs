@@ -8,7 +8,7 @@ public class GameController : MonoBehaviour
 
     public GameState gameState = new GameState();
 
-    public AudioSource musicBackground;
+    //public AudioSource musicBackground;
 
     void Awake()
     {

@@ -186,6 +186,7 @@ public class InGameUiLayer : IUiLayer
 
     public void Die()
     {
+        Cursor.lockState = CursorLockMode.None;
         deathScreen.SetActive(true);
         mainScreen.SetActive(false);
         gameController.playerController.mouseLook = false;
@@ -194,7 +195,7 @@ public class InGameUiLayer : IUiLayer
 
     public void UpdatePoseStatusBar(bool isStanding)
     {
-        Debug.Log(isStanding);
+        //Debug.Log(isStanding);
         poseImage.sprite = isStanding ? standingPoseSprite : crouchingPoseSprite;
 
         if (_poseFadeCoroutine != null)
@@ -284,11 +285,13 @@ public class InGameUiLayer : IUiLayer
         HideInGameMenu();
         deathScreen.SetActive(false);
         mainScreen.SetActive(true);
+        //gameController.musicBackground.Play();
     }
 
     public override void Hide()
     {
         base.Hide();
+        //gameController.musicBackground.Stop();
     }
 
     void Start()
