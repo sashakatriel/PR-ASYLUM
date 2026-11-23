@@ -12,17 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6050e2d5de785ce4d931e4dbdbf2d755, type: 3}
   m_Name: ChromaticAberration
   m_EditorClassIdentifier: Unity.Postprocessing.Runtime::UnityEngine.Rendering.PostProcessing.ChromaticAberration
-  active: 0
+  active: 1
   enabled:
     overrideState: 1
     value: 1
   spectralLut:
     overrideState: 1
-    value: {fileID: 2800000, guid: 751f48b00807b1a4eb1c9bcbb1572c1e, type: 3}
+    value: {fileID: 2800000, guid: 2913ac7beea39194fbf55fb93d16abf7, type: 3}
     defaultState: 1
   intensity:
     overrideState: 1
-    value: 1
+    value: 0.13
   fastMode:
     overrideState: 1
     value: 1
@@ -157,7 +157,7 @@ MonoBehaviour:
     value: 1
   intensity:
     overrideState: 1
-    value: 20
+    value: 4
   threshold:
     overrideState: 1
     value: 0.85
