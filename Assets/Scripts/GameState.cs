@@ -1,16 +1,16 @@
 using UnityEngine;
 
-public class GameState : MonoBehaviour
+[System.Serializable]
+public class GameState
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    public bool hasTorch = false;
+    public bool hasCrowbar = false;
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    public float health = 100.0f;
+    public Vector3 spawnPoint = new Vector3(0, 0, 0);
+    public Vector3 spawnRotation = new Vector3(0, 0, 0);
+
+    public bool torchFlashlightIsOn = false;
+    public bool isCrouching = false;
+
 }

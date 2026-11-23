@@ -6,6 +6,8 @@ public class GameController : MonoBehaviour
     public UiController uiController;
     public PlayerController playerController;
 
+    public GameState gameState = new GameState();
+
     void Awake()
     {
         uiController = FindAnyObjectByType<UiController>();

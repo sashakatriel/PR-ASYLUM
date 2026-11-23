@@ -3,17 +3,28 @@ using UnityEngine;
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
+    public GameController gameController;
+
+    [Header("Health")]
+    public float health = 100;
+    public float fallImpactHeight = 5.75f;
+
     private Camera _camera = null;
     private CharacterController _characterController = null;
     private AudioSource _audioSource = null;
+
+    [Header("Settings")]
+    public GameObject waterFootstepEffect;
 
     public bool canControl = true;
 
     [Header("Gravity")]
     public float gravity = 17.5f;
     public float maxFallSpeed = 300.0f;
+    //public float fallImpactSpeed = 50.0f;
 
     private float _fallSpeed = 0.0f;
+    private float _fallStartingHeight = 0;
 
     [Header("Movement")]
     public float breakingSpeed = 7.5f;
@@ -21,7 +32,7 @@ public class PlayerController : MonoBehaviour
     public float runMovementSpeedMultiplier = 1.3f;
 
     private Vector3 _velocity = Vector3.zero;
-    private bool _isGround = false;
+    private bool _isGround = true;
     private bool _isRun = false;
 
     [Header("Jumping")]
@@ -39,6 +50,7 @@ public class PlayerController : MonoBehaviour
 
     private float _standingHeight;
     private Vector3 _standingCenter;
+    private bool _wasCrouching = false;
 
     private bool _isCrouching = false;
 
@@ -104,6 +116,19 @@ public class PlayerController : MonoBehaviour
     public float waterCrouchStepDistance = 2.0f;
     public float waterCrouchStepVolume = 0.2f;
     public float waterCrouchStepPitch = 1.0f;
+
+
+    [Header("Torch flashlight")]
+    public Light flashlight = null;
+    public AudioClip flashlightClip;
+    public float flashlightVolume = 0.333f;
+    public float flashlightPitch = 1.0f;
+    private bool _flashlightIsOn = false;
+
+    void Awake()
+    {
+        gameController = GameObject.FindAnyObjectByType<GameController>();
+    }
 
     void Start()
     {
@@ -426,6 +451,12 @@ public class PlayerController : MonoBehaviour
             PlayJumpLand();
         }
 
+        if (_wasGrounded && !_isGround)
+        {
+            //Debug.Log("_wasGrounded && !_isGround");
+            _fallStartingHeight = transform.position.y;
+        }
+
         _wasGrounded = _isGround;
 
         UpdateFootsteps(horizontalDistance);
@@ -502,6 +533,11 @@ public class PlayerController : MonoBehaviour
 
         _characterController.center = targetCenter;
 
+        if (_wasCrouching != _isCrouching)
+        {
+            _wasCrouching = _isCrouching;
+            (gameController.uiController.inGameUiLayer as InGameUiLayer).UpdatePoseStatusBar(!_isCrouching);
+        }
         /*Vector3 targetCameraPosition = _isCrouching
             ? _cameraCrouchingPosition
             : _cameraStandingPosition;
@@ -575,10 +611,32 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    void CreateWaterFootstepEffect()
+    {
+        if (!waterFootstepEffect) return;
+
+        Bounds bounds = _characterController.bounds;
+
+        Vector3 origin = new Vector3(
+            bounds.center.x,
+            bounds.min.y + groundCheckDistance,
+            bounds.center.z
+        );
+
+        var go = GameObject.Instantiate(waterFootstepEffect);
+
+        go.transform.position = origin;
+    }
+
     private void PlayFootstep()
     {
 
         bool isWaterGround = IsWaterGround();
+
+        if (isWaterGround)
+        {
+            CreateWaterFootstepEffect();
+        }
 
         float pitch = isWaterGround ? waterWalkStepPitch : walkStepPitch;
         if (_isCrouching)
@@ -608,6 +666,28 @@ public class PlayerController : MonoBehaviour
     {
         bool isWaterGround = IsWaterGround();
 
+        if (isWaterGround)
+        {
+            CreateWaterFootstepEffect();
+        }
+        else
+        {
+            //if (_fallSpeed >= fallImpactSpeed)
+
+            float fallHeight = _fallStartingHeight - transform.position.y;
+            //Debug.Log(fallHeight);
+
+            if (fallHeight >= fallImpactHeight)
+            {
+                float damage = 25;
+                health -= Random.Range(damage * 0.7f, damage * 1.3f);
+                health = Mathf.Clamp(health, 0, 100);
+
+                (gameController.uiController.inGameUiLayer as InGameUiLayer).UpdateHealth(health);
+                (gameController.uiController.inGameUiLayer as InGameUiLayer).TakeDamage();
+            }
+        }
+
         float pitch = isWaterGround ? waterWalkStepPitch : walkStepPitch;
         if (_isCrouching)
         {
@@ -634,6 +714,11 @@ public class PlayerController : MonoBehaviour
     private void PlayJumpStart()
     {
         bool isWaterGround = IsWaterGround();
+
+        if (isWaterGround)
+        {
+            CreateWaterFootstepEffect();
+        }
 
         float pitch = isWaterGround ? waterWalkStepPitch : walkStepPitch;
         if (_isCrouching)
@@ -676,11 +761,30 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    void UpdateTorch()
+    {
+        if (gameController.gameState.hasTorch)
+        {
+            if (Input.GetKeyDown(KeyCode.F))
+            {
+                _flashlightIsOn = !_flashlightIsOn;
+                (gameController.uiController.inGameUiLayer as InGameUiLayer).UpdateTorchStatusBar(_flashlightIsOn);
+                flashlight.enabled = _flashlightIsOn;
+
+                _audioSource.pitch = flashlightPitch;
+                _audioSource.volume = flashlightVolume;
+                _audioSource.PlayOneShot(flashlightClip);
+            }
+        }
+    }
+
     void Update()
     {
         UpdateMovement();
         UpdateCrouching();
         UpdateCameraRotation();
         UpdateCameraEffects();
+        UpdateTorch();
+
     }
 }
