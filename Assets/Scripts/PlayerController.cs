@@ -125,6 +125,47 @@ public class PlayerController : MonoBehaviour
     public float flashlightPitch = 1.0f;
     private bool _flashlightIsOn = false;
 
+    [Header("Ladder")]
+    public float ladderFacingThreshold = 0.35f;
+    public float ladderLookThreshold = 0.15f;
+
+    private Ladder _currentLadder = null;
+
+    void OnTriggerEnter(Collider other)
+    {
+        if (other.tag == "Ladder")
+        {
+            Ladder ladder = other.GetComponent<Ladder>();
+
+            if (ladder != null)
+            {
+                _currentLadder = ladder;
+
+                _wasGrounded = true;
+                _isGround = true;
+            }
+        }
+    }
+
+    void OnTriggerExit(Collider other)
+    {
+        if (other.tag == "Ladder")
+        {
+            Ladder ladder = other.GetComponent<Ladder>();
+
+            if (ladder != null && ladder == _currentLadder)
+            {
+                _currentLadder = null;
+
+                if (_isGround)
+                {
+                    _fallStartingHeight = transform.position.y;
+                }
+
+            }
+        }
+    }
+
     void Awake()
     {
         gameController = GameObject.FindAnyObjectByType<GameController>();
@@ -305,6 +346,9 @@ public class PlayerController : MonoBehaviour
 
     void UpdateMovement()
     {
+        if (UpdateLadderMovement())
+            return;
+
         if (Input.GetKey(KeyCode.LeftControl))
         {
             _isCrouching = true;
@@ -777,6 +821,85 @@ public class PlayerController : MonoBehaviour
             }
         }
     }
+
+
+    private bool UpdateLadderMovement()
+    {
+        if (_currentLadder == null)
+            return false;
+
+        Vector3 lookDirection = _camera.transform.forward;
+        Vector3 ladderDirection = -_currentLadder.GetFacingDirection();
+
+        lookDirection.y = 0f;
+        ladderDirection.y = 0f;
+
+        lookDirection.Normalize();
+        ladderDirection.Normalize();
+
+        /*float facingDot = Vector3.Dot(
+            lookDirection,
+            ladderDirection
+        );
+
+        if (facingDot < ladderFacingThreshold)
+            return false;*/
+
+        // Ввод игрока
+        float forwardInput = 0f;
+        float sideInput = 0f;
+
+        if (Input.GetKey(KeyCode.W))
+            forwardInput += 1f;
+
+        if (Input.GetKey(KeyCode.S))
+            forwardInput -= 1f;
+
+        if (Input.GetKey(KeyCode.D))
+            sideInput += 1f;
+
+        if (Input.GetKey(KeyCode.A))
+            sideInput -= 1f;
+
+        // Направление взгляда по вертикали
+        float lookVertical = _camera.transform.forward.y;
+
+        float climbDirection = 0f;
+
+        if (Mathf.Abs(lookVertical) >= ladderLookThreshold)
+        {
+            climbDirection = Mathf.Sign(lookVertical);
+        }
+
+        // Подъём / спуск
+        float verticalMovement = forwardInput * climbDirection;
+
+        // Горизонтальное движение
+        /*Vector3 horizontalMovement =
+            transform.forward * forwardInput * (1f - Mathf.Abs(climbDirection)) +
+            transform.right * sideInput;*/
+
+        Vector3 horizontalMovement =
+            transform.forward * forwardInput +
+            transform.right * sideInput;
+
+        // Скорость
+        Vector3 movement =
+            Vector3.up * verticalMovement +
+            horizontalMovement;
+
+        _velocity = Vector3.zero;
+        _fallSpeed = 0f;
+        _coyoteTimer = 0f;
+        _isRun = false;
+
+        _characterController.Move(
+            movement * _currentLadder.climbSpeed * Time.deltaTime
+        );
+
+        return true;
+    }
+
 
     void Update()
     {
