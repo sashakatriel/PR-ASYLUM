@@ -27,11 +27,17 @@ public class InGameUiLayer : IUiLayer
     private Coroutine _poseFadeCoroutine;
 
     [Header("Health")]
+    public Color damageColor = new Color(0.7f, 0.4f, 0.4f, 0.7f);
+    public Image healthbarImage;
     public TMP_Text healthLabel;
+
+    private Coroutine _healthCoroutine;
+    private Color _defaultHealthColor;
 
     [Header("Settings")]
     public float iconFadeDuration = 0.333f;
     public float iconBaseAlpha = 0.7f;
+    public float vignetteBaseAlpha = 0.333f;
 
     public GameObject inGameMenu;
     public GameObject mainScreen;
@@ -40,7 +46,7 @@ public class InGameUiLayer : IUiLayer
     private float CurrentVignetteAlpha()
     {
         float alpha = Mathf.Lerp(
-            iconBaseAlpha,
+            vignetteBaseAlpha,
             0f,
             Mathf.Clamp01(Mathf.Max(gameController.playerController.health, 0.001f) / 100.0f)
         );
@@ -126,6 +132,56 @@ public class InGameUiLayer : IUiLayer
         {
             Die();
         }
+
+        if (_healthCoroutine != null)
+            StopCoroutine(_healthCoroutine);
+
+        _healthCoroutine = StartCoroutine(
+            UpdateHealthCoroutine()
+        );
+    }
+
+    private IEnumerator UpdateHealthCoroutine()
+    {
+        float elapsed = 0f;
+
+        // Переход к красному
+        while (elapsed < iconFadeDuration / 2f)
+        {
+            elapsed += Time.deltaTime;
+
+            float t = elapsed / (iconFadeDuration / 2f);
+
+            healthbarImage.color = Color.Lerp(
+                _defaultHealthColor,
+                damageColor,
+                t
+            );
+
+            yield return null;
+        }
+
+        elapsed = 0f;
+
+        // Возвращение исходного цвета
+        while (elapsed < iconFadeDuration / 2f)
+        {
+            elapsed += Time.deltaTime;
+
+            float t = elapsed / (iconFadeDuration / 2f);
+
+            healthbarImage.color = Color.Lerp(
+                damageColor,
+                _defaultHealthColor,
+                t
+            );
+
+            yield return null;
+        }
+
+        healthbarImage.color = _defaultHealthColor;
+
+        _healthCoroutine = null;
     }
 
     public void Die()
@@ -237,8 +293,9 @@ public class InGameUiLayer : IUiLayer
 
     void Start()
     {
-
+        _defaultHealthColor = healthbarImage.color;
     }
+
 
     public void ToggleInGameMenu()
     {
