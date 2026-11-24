@@ -53,8 +53,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _ReflDistort: 0.44
-    - _RefrDistort: 0.4
+    - _ReflDistort: 0.15
+    - _RefrDistort: 0.15
     - _WaveScale: 0.063
     m_Colors:
     - WaveSpeed: {r: 3, g: 1.5, b: -2, a: -1.5}

@@ -403,14 +403,14 @@ MonoBehaviour:
   flashlightClip: {fileID: 8300000, guid: bccc134065bdea145b49dfea9e48b1bb, type: 3}
   flashlightVolume: 0.6
   flashlightPitch: 1
-  ladderFacingThreshold: 0.35
-  ladderLookThreshold: 0.25
+  ladderFacingThreshold: 0.65
+  ladderLookThreshold: 0.45
   ladderStepClips:
   - {fileID: 8300000, guid: 33685c09269ef2b4f90aa95682c0fbcd, type: 3}
   - {fileID: 8300000, guid: f3b2b94df7ea00540aa0d15cd76feeae, type: 3}
   - {fileID: 8300000, guid: e0d703f935e63d04488ce7ff534d62d2, type: 3}
   ladderStepDistance: 1.65
-  ladderStepVolume: 0.9
+  ladderStepVolume: 1
   ladderStepPitch: 1
 --- !u!82 &2432860159117701501
 AudioSource:
