@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: ceiling
+    second: {fileID: 2100000, guid: 855d36a690ecef541bc51d83a4526295, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: floor
     second: {fileID: 2100000, guid: 3e7cb95fa0ac54c408798fca164013b8, type: 2}
   - first:
