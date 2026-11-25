@@ -34,6 +34,14 @@ public class InGameUiLayer : IUiLayer
     private Coroutine _healthCoroutine;
     private Color _defaultHealthColor;
 
+    [Header("Action")]
+    public GameObject actionStatusBar;
+    public TMP_Text actionLabel;
+
+    [Header("Dialogue")]
+    public GameObject dialogBar;
+    public TMP_Text dialogLabel;
+
     [Header("Settings")]
     public float iconFadeDuration = 0.333f;
     public float iconBaseAlpha = 0.7f;
