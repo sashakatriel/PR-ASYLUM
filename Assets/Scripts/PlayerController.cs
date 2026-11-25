@@ -43,10 +43,12 @@ public class PlayerController : MonoBehaviour
     [Header("Gravity")]
     public float gravity = 17.5f;
     public float maxFallSpeed = 300.0f;
+    public float landTime = 0.222f;
     //public float fallImpactSpeed = 50.0f;
 
     private float _fallSpeed = 0.0f;
     private float _fallStartingHeight = 0;
+    private float _landTimer = 0.0f;
 
     [Header("Movement")]
     public float breakingSpeed = 7.5f;
@@ -550,17 +552,25 @@ public class PlayerController : MonoBehaviour
         if (_isGround)
         {
             _coyoteTimer = coyoteTime;
+
         }
         else if (_groundCheckTimer <= 0f)
         {
             _coyoteTimer -= Time.deltaTime;
         }
 
-        if (!_wasGrounded && _isGround)
+        if (_isGround && _landTimer < landTime)
+        {
+            _landTimer += Time.deltaTime;
+        }
+
+
+        if (!_wasGrounded && _isGround && _landTimer >= landTime)
         {
             // только что приземлились
             _cameraLandingOffset = landingCameraOffset;
             PlayJumpLand();
+            _landTimer = 0;
         }
 
         if (_wasGrounded && !_isGround)
@@ -801,7 +811,7 @@ public class PlayerController : MonoBehaviour
 
         float pitch = isWaterGround ? waterJumpLandPitch : jumpLandPitch;
         float volume = isWaterGround ? waterJumpLandVolume : jumpLandVolume;
-        
+
 
         if (isWaterGround)
             PlayRandomClip(waterJumpLandClips, pitch, volume, ref _lastWaterJumpLandClipIndex);
