@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
@@ -34,7 +35,6 @@ public class PlayerController : MonoBehaviour
     private float _health = 100;
     private int _lastDamageClipIndex = 0;
 
-
     [Header("Settings")]
     public GameObject waterFootstepEffect;
 
@@ -48,7 +48,7 @@ public class PlayerController : MonoBehaviour
 
     private float _fallSpeed = 0.0f;
     private float _fallStartingHeight = 0;
-    private float _landTimer = 0.0f;
+    private float _landTimer = 0.0f; // решает баг со звуком
 
     [Header("Movement")]
     public float breakingSpeed = 7.5f;
@@ -180,6 +180,11 @@ public class PlayerController : MonoBehaviour
     private float _ladderStepAccumulator = 0f;
     private int _lastLadderStepClipIndex = 0;
 
+    public Camera GetMainCamera()
+    {
+        return _camera;
+    }
+
     public void TakeDamage(float damage)
     {
         health -= damage;
@@ -242,6 +247,8 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         _camera = Camera.main;
+
+
         _characterController = GetComponent<CharacterController>();
         _audioSource = GetComponent<AudioSource>();
 
@@ -253,9 +260,17 @@ public class PlayerController : MonoBehaviour
         _cameraCrouchingPosition = baseCameraPosition;
         _cameraCrouchingPosition.y -= _standingHeight - crouchingHeight;
 
-        _camera.transform.localPosition = baseCameraPosition;
+        _camera.transform.position = transform.position + baseCameraPosition;
+        transform.eulerAngles = new Vector3(0, gameController.gameState.spawnLookAngles.y, 0);
+        _camera.transform.eulerAngles = gameController.gameState.spawnLookAngles;
 
         _stepDistanceAccumulator = walkStepDistance * 0.85f;
+
+        health = gameController.gameState.health;
+        _isCrouching = gameController.gameState.isCrouching;
+        //(gameController.uiController.inGameUiLayer as InGameUiLayer).UpdatePoseStatusBar(!_isCrouching);
+        _flashlightIsOn = gameController.gameState.torchFlashlightIsOn;
+        //(gameController.uiController.inGameUiLayer as InGameUiLayer).UpdateTorchStatusBar(_flashlightIsOn);
 
         //_wasGrounded = true;
         //_isGround = true;
@@ -269,6 +284,11 @@ public class PlayerController : MonoBehaviour
     public bool IsCrouching()
     {
         return _isCrouching;
+    }
+
+    public bool FlashlightIsOn()
+    {
+        return _flashlightIsOn;
     }
 
     public float GetMovementSpeedWithMultiplier()
@@ -401,15 +421,13 @@ public class PlayerController : MonoBehaviour
 
         Vector3 origin = new Vector3(
             bounds.center.x,
-            bounds.min.y + groundCheckDistance,
+            bounds.min.y + groundCheckDistance + 0.5f,
             bounds.center.z
         );
 
-        return Physics.Raycast(
+        return Physics.CheckSphere(
             origin,
-            Vector3.down,
-            out _,
-            groundCheckDistance * 2f,
+            groundCheckDistance,
             waterMask,
             QueryTriggerInteraction.Collide
         );
@@ -565,12 +583,12 @@ public class PlayerController : MonoBehaviour
         }
 
 
-        if (!_wasGrounded && _isGround && _landTimer >= landTime)
+        if (!_wasGrounded && _isGround)
         {
             // только что приземлились
             _cameraLandingOffset = landingCameraOffset;
             PlayJumpLand();
-            _landTimer = 0;
+            //_landTimer = 0;
         }
 
         if (_wasGrounded && !_isGround)
@@ -716,9 +734,11 @@ public class PlayerController : MonoBehaviour
             ? _cameraCrouchingPosition
             : _cameraStandingPosition;
 
-        _camera.transform.localPosition = Vector3.Lerp(
-            _camera.transform.localPosition,
-            targetPosition + _cameraEffectOffset,
+        targetPosition += _cameraEffectOffset;
+
+        _camera.transform.position = Vector3.Lerp(
+            _camera.transform.position,
+            transform.position + targetPosition,
             crouchingTransitionSpeed * Time.deltaTime
         );
     }
@@ -729,7 +749,7 @@ public class PlayerController : MonoBehaviour
         {
             transform.eulerAngles += Vector3.up * Input.GetAxis("Mouse X") * mouseSensitivity;
             _cameraRotationX = Mathf.Clamp(_cameraRotationX - Input.GetAxis("Mouse Y") * mouseSensitivity, minCameraRotationX, maxCameraRotationX);
-            _camera.transform.localEulerAngles = new Vector3(_cameraRotationX, 0, 0);
+            _camera.transform.eulerAngles = new Vector3(_cameraRotationX, transform.eulerAngles.y, 0);
         }
     }
 
@@ -812,11 +832,14 @@ public class PlayerController : MonoBehaviour
         float pitch = isWaterGround ? waterJumpLandPitch : jumpLandPitch;
         float volume = isWaterGround ? waterJumpLandVolume : jumpLandVolume;
 
-
-        if (isWaterGround)
-            PlayRandomClip(waterJumpLandClips, pitch, volume, ref _lastWaterJumpLandClipIndex);
-        else
-            PlayRandomClip(jumpLandClips, pitch, volume, ref _lastJumpLandClipIndex);
+        if (_landTimer >= landTime)
+        {
+            _landTimer = 0;
+            if (isWaterGround)
+                PlayRandomClip(waterJumpLandClips, pitch, volume, ref _lastWaterJumpLandClipIndex);
+            else
+                PlayRandomClip(jumpLandClips, pitch, volume, ref _lastJumpLandClipIndex);
+        }
     }
 
     private void PlayJumpStart()
@@ -874,19 +897,23 @@ public class PlayerController : MonoBehaviour
 
     void UpdateTorch()
     {
-        if (gameController.gameState.hasTorch && canControl)
+        if (gameController.gameState.hasTorch)
         {
-            if (Input.GetKeyDown(KeyCode.F))
+            if (Input.GetKeyDown(KeyCode.F) && canControl)
             {
                 _flashlightIsOn = !_flashlightIsOn;
                 (gameController.uiController.inGameUiLayer as InGameUiLayer).UpdateTorchStatusBar(_flashlightIsOn);
-                flashlight.enabled = _flashlightIsOn;
+
 
                 _audioSource.pitch = flashlightPitch;
                 _audioSource.volume = flashlightVolume;
                 _audioSource.PlayOneShot(flashlightClip);
             }
         }
+
+        flashlight.transform.position = _camera.transform.position;
+        flashlight.transform.rotation = _camera.transform.rotation;
+        flashlight.enabled = _flashlightIsOn;
     }
 
 
@@ -1003,10 +1030,14 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         UpdateMovement();
+
+        //_camera.transform.position = transform.position + baseCameraPosition;
+
         UpdateCrouching();
         UpdateCameraRotation();
         UpdateCameraEffects();
         UpdateTorch();
+
 
     }
 }

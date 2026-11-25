@@ -14,6 +14,7 @@ public class UiController : MonoBehaviour
 
     public IUiLayer mainMenuUiLayer = null;
     public IUiLayer inGameUiLayer = null;
+    public IUiLayer loadGameLayer = null;
 
     private IUiLayer _currentUiLayer = null;
 
@@ -58,9 +59,15 @@ public class UiController : MonoBehaviour
         }
     }*/
 
-    public void ShowLayer(IUiLayer uiLayer)
+    public void ShowLayer(IUiLayer uiLayer, bool dialogMode = false)
     {
-        StartCoroutine(ShowLayerRoutine(uiLayer));
+        if (!dialogMode){
+            StartCoroutine(ShowLayerRoutine(uiLayer));
+        }
+        else
+        {
+            uiLayer.Show();
+        }
     }
 
     private IEnumerator ShowLayerRoutine(IUiLayer uiLayer)

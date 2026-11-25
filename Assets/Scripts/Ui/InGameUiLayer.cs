@@ -119,6 +119,8 @@ public class InGameUiLayer : IUiLayer
 
     public void UpdateHealth(float health)
     {
+        if (!gameObject.activeSelf) return;
+
         healthLabel.text = ((int)health).ToString();
 
         if (_vignetteCoroutine == null)
@@ -186,6 +188,8 @@ public class InGameUiLayer : IUiLayer
 
     public void Die()
     {
+        if (!gameObject.activeSelf) return;
+
         Cursor.lockState = CursorLockMode.None;
         deathScreen.SetActive(true);
         mainScreen.SetActive(false);
@@ -195,6 +199,8 @@ public class InGameUiLayer : IUiLayer
 
     public void UpdatePoseStatusBar(bool isStanding)
     {
+        if (!gameObject.activeSelf) return;
+
         //Debug.Log(isStanding);
         poseImage.sprite = isStanding ? standingPoseSprite : crouchingPoseSprite;
 
@@ -238,6 +244,8 @@ public class InGameUiLayer : IUiLayer
 
     public void UpdateTorchStatusBar(bool isOn)
     {
+        if (!gameObject.activeSelf) return;
+
         torchImage.sprite = isOn ? torchFlashlightSprite : torchDefaultSprite;
 
         if (_torchFadeCoroutine != null)
@@ -282,6 +290,12 @@ public class InGameUiLayer : IUiLayer
     {
         base.Show();
 
+
+
+        UpdatePoseStatusBar(!gameController.playerController.IsCrouching());
+        UpdateTorchStatusBar(gameController.playerController.FlashlightIsOn());
+        UpdateHealth(gameController.playerController.health);
+
         HideInGameMenu();
         deathScreen.SetActive(false);
         mainScreen.SetActive(true);
@@ -294,9 +308,14 @@ public class InGameUiLayer : IUiLayer
         //gameController.musicBackground.Stop();
     }
 
-    void Start()
+    void Awake()
     {
         _defaultHealthColor = healthbarImage.color;
+    }
+
+    void Start()
+    {
+
     }
 
 
@@ -331,8 +350,19 @@ public class InGameUiLayer : IUiLayer
         HideInGameMenu();
     }
 
+    public void OnSaveGameButtonClick()
+    {
+        //uiController.ShowLayer(uiController.mainMenuUiLayer);
+    }
+
+    public void OnLoadGameButtonClick()
+    {
+        uiController.ShowLayer(uiController.loadGameLayer, true);
+    }
+
     public void OnToMainMenuButtonClick()
     {
+        gameController.CleanupScene();
         uiController.ShowLayer(uiController.mainMenuUiLayer);
     }
 

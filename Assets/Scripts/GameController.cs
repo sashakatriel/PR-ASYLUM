@@ -1,9 +1,12 @@
 using UnityEngine;
 
+using System.IO;
+
 public class GameController : MonoBehaviour
 {
 
     public UiController uiController;
+    public GameObject playerPrefab;
     public PlayerController playerController;
 
     public GameState gameState = new GameState();
@@ -28,10 +31,60 @@ public class GameController : MonoBehaviour
 
     }
 
-    public void StartGame()
+    public void SaveGame(string saveName = "save")
     {
+        if (playerController == null) return;
+
+        string directory = "Saves";
+
+        if (!Directory.Exists(directory))
+            Directory.CreateDirectory(directory);
+
+        string timestamp = System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
+
+        string filename = $"{saveName}_{timestamp}.save";
+        string path = Path.Combine(directory, filename);
+
+        gameState.spawnPoint = playerController.transform.position;
+        gameState.spawnLookAngles = playerController.GetMainCamera().transform.eulerAngles;
+
+
+        string json = JsonUtility.ToJson(gameState, true);
+
+        File.WriteAllText(path, json);
+    }
+
+    public GameState LoadGame(string filename)
+    {
+        string path = filename;
+
+        if (!File.Exists(path))
+            return null;
+
+        string json = File.ReadAllText(path);
+
+        var gameState = JsonUtility.FromJson<GameState>(json);
+
+        return gameState;
+    }
+
+    public void StartGame(GameState gameState)
+    {
+        CleanupScene();
+
+        this.gameState = gameState;
+
+        var playerGo = GameObject.Instantiate(playerPrefab, gameState.spawnPoint, Quaternion.identity);
+        playerController = playerGo.GetComponent<PlayerController>();
+
         playerController.canControl = true;
         playerController.mouseLook = true;
+
+    }
+
+    public void CleanupScene()
+    {
+        if (playerController) Destroy(playerController.gameObject);
     }
 
     public void PlayAudioClipEffect(AudioClipEffect audioClipEffect)
@@ -53,7 +106,7 @@ public class GameController : MonoBehaviour
 
             audioSource.Play();
 
-            Destroy(audioSource, audioSource.clip.length / Mathf.Abs(audioSource.pitch)); // только 1 раз воспроизводим и уничтожаем
+            Destroy(audioSource.gameObject, audioSource.clip.length / Mathf.Abs(audioSource.pitch)); // только 1 раз воспроизводим и уничтожаем
 
             //audioSource.PlayOneShot(audioClipEffect.audioClip);
         }
