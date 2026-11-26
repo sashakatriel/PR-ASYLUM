@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class Door : IBaseInteractibleObject
 {
-
+    public string message = "";
     public Animator animator;
 
     void Start()
@@ -19,10 +19,13 @@ public class Door : IBaseInteractibleObject
     {
         //base.Use();
 
-        //var inGameUiLayer = (gameController.uiController.inGameUiLayer as InGameUiLayer);
+        if (message != "")
+        {
+            var inGameUiLayer = (gameController.uiController.inGameUiLayer as InGameUiLayer);
 
-        //inGameUiLayer.ShowDialog("Вау, это же палки из Half-Life!\n ЛКМ - использовать монтировку ");
+            inGameUiLayer.ShowDialog(message);
 
+        }
         this.enabled = false;
 
 
