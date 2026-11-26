@@ -929,7 +929,6 @@ public class PlayerController : MonoBehaviour
         flashlight.enabled = _flashlightIsOn;
     }
 
-
     private bool UpdateLadderMovement()
     {
         if (!canControl) return false;
@@ -1070,6 +1069,11 @@ public class PlayerController : MonoBehaviour
         }
         //Debug.Log("!");
         inGameUiLayer.UpdateActionStatusBar();
+    }
+
+    public void SwitchWeapon()
+    {
+        
     }
 
     void Update()
