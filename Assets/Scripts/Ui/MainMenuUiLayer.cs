@@ -55,11 +55,18 @@ public class MainMenuUiLayer : IUiLayer
         if (filenames.Length == 0)
             return;
 
-        string latestSave = filenames
+        string latestSaveFilename = filenames
             .OrderByDescending(File.GetLastWriteTime)
             .First();
 
-        Debug.Log("OnContinueButtonClick path '" + latestSave + "'");
+        //Debug.Log("OnContinueButtonClick path '" + latestSaveFilename + "'");
+
+        GameState gameState = gameController.LoadGame(latestSaveFilename);
+        if (gameState != null)
+        {
+            uiController.ShowLayer(uiController.inGameUiLayer);
+            gameController.StartGame(gameState);
+        }
     }
 
     public void OnNewGameButtonClick()

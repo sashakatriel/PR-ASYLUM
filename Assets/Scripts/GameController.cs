@@ -47,7 +47,8 @@ public class GameController : MonoBehaviour
 
         gameState.spawnPoint = playerController.transform.position;
         gameState.spawnLookAngles = playerController.GetMainCamera().transform.eulerAngles;
-
+        gameState.isCrouching = playerController.IsCrouching();
+        gameState.torchFlashlightIsOn = playerController.FlashlightIsOn();
 
         string json = JsonUtility.ToJson(gameState, true);
 
