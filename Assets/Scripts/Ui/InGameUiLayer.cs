@@ -304,6 +304,12 @@ public class InGameUiLayer : IUiLayer
         UpdateTorchStatusBar(gameController.playerController.FlashlightIsOn());
         UpdateHealth(gameController.playerController.health);
 
+        actionStatusBar.SetActive(false);
+        actionLabel.text = "";
+
+        dialogBar.SetActive(false);
+        dialogLabel.text = "";
+
         HideInGameMenu();
         deathScreen.SetActive(false);
         mainScreen.SetActive(true);
@@ -344,6 +350,7 @@ public class InGameUiLayer : IUiLayer
         inGameMenu.SetActive(true);
         Cursor.lockState = CursorLockMode.None;
         gameController.playerController.mouseLook = false;
+        gameController.playerController.canControl = false;
     }
 
     public void HideInGameMenu()

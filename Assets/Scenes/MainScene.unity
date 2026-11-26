@@ -5883,8 +5883,8 @@ Transform:
   m_GameObject: {fileID: 551362225}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 6.599, y: 2.624, z: -37.88}
-  m_LocalScale: {x: 100, y: 100, z: 100}
+  m_LocalPosition: {x: 6.599, y: 2.7, z: -37.88}
+  m_LocalScale: {x: 100, y: 100, z: 87.46117}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1665514376}
@@ -6985,7 +6985,7 @@ Light:
     m_CustomResolution: -1
     m_Strength: 1
     m_Bias: 0
-    m_NormalBias: 0.52
+    m_NormalBias: 0
     m_NearPlane: 0.2
     m_CullingMatrixOverride:
       e00: 1
@@ -17148,7 +17148,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
@@ -18681,6 +18681,58 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7767029814102782973, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7733359418492519995, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 87.46117
+      objectReference: {fileID: 0}
+    - target: {fileID: -7733359418492519995, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 5.9261
+      objectReference: {fileID: 0}
+    - target: {fileID: -7733359418492519995, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 5.32
+      objectReference: {fileID: 0}
+    - target: {fileID: -7733359418492519995, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -37.877
+      objectReference: {fileID: 0}
+    - target: {fileID: -780473253675998826, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 87.46117
+      objectReference: {fileID: 0}
+    - target: {fileID: -780473253675998826, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 4.8232
+      objectReference: {fileID: 0}
+    - target: {fileID: -780473253675998826, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 4.03
+      objectReference: {fileID: 0}
+    - target: {fileID: -780473253675998826, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -41.1506
+      objectReference: {fileID: 0}
+    - target: {fileID: -398515606686689583, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 87.46117
+      objectReference: {fileID: 0}
+    - target: {fileID: -398515606686689583, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 7.5922
+      objectReference: {fileID: 0}
+    - target: {fileID: -398515606686689583, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 6.65
+      objectReference: {fileID: 0}
+    - target: {fileID: -398515606686689583, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -34.5773
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 71095c548d8afe24d927364fea0adf8f, type: 3}
       propertyPath: m_Name
@@ -24257,10 +24309,10 @@ MonoBehaviour:
   damageColor: {r: 0.7, g: 0.4, b: 0.4, a: 0.69803923}
   healthbarImage: {fileID: 1621105451}
   healthLabel: {fileID: 465663732}
-  actionStatusBar: {fileID: 0}
-  actionLabel: {fileID: 0}
-  dialogBar: {fileID: 0}
-  dialogLabel: {fileID: 0}
+  actionStatusBar: {fileID: 201988722}
+  actionLabel: {fileID: 1439967781}
+  dialogBar: {fileID: 1768694821}
+  dialogLabel: {fileID: 1504124807}
   iconFadeDuration: 0.333
   iconBaseAlpha: 0.7
   vignetteBaseAlpha: 0.055
