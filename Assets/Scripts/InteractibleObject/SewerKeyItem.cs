@@ -1,0 +1,30 @@
+using UnityEngine;
+
+public class SewerKeyItem : IBaseInteractibleObject
+{
+
+    void Start()
+    {
+
+    }
+
+    void Update()
+    {
+
+    }
+
+    public override void Use()
+    {
+        //base.Use();
+
+        var inGameUiLayer = (gameController.uiController.inGameUiLayer as InGameUiLayer);
+
+        inGameUiLayer.ShowDialog("Найден ключ от канализационного люка!");
+
+        gameController.gameState.hasSewerKey = true;
+
+        this.enabled = false;
+
+        Destroy(gameObject);
+    }
+}
