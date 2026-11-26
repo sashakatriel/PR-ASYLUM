@@ -40,7 +40,10 @@ public class InGameUiLayer : IUiLayer
 
     [Header("Dialogue")]
     public GameObject dialogBar;
+    public float dialogShowTime = 1.111f;
     public TMP_Text dialogLabel;
+
+    private Coroutine _dialogCoroutine;
 
     [Header("Settings")]
     public float iconFadeDuration = 0.333f;
@@ -50,6 +53,88 @@ public class InGameUiLayer : IUiLayer
     public GameObject inGameMenu;
     public GameObject mainScreen;
     public GameObject deathScreen;
+
+    public void UpdateActionStatusBar(string action = "", bool enabled = false)
+    {
+        if (enabled)
+        {
+            if (!actionStatusBar.activeSelf)
+            {
+                actionStatusBar.SetActive(true);
+                actionLabel.text = action;
+            }
+        }
+        else
+        {
+            if (actionStatusBar.activeSelf)
+            {
+                actionStatusBar.SetActive(false);
+                actionLabel.text = "";
+            }
+        }
+    }
+
+    public void ShowDialog(string text)
+    {
+        if (!gameObject.activeSelf)
+            return;
+
+        dialogLabel.text = text;
+
+        if (_dialogCoroutine != null)
+            StopCoroutine(_dialogCoroutine);
+
+        _dialogCoroutine = StartCoroutine(
+            UpdateDialogCoroutine()
+        );
+    }
+
+    private IEnumerator UpdateDialogCoroutine()
+    {
+        float elapsed = 0f;
+
+        dialogBar.SetActive(true);
+
+        Color transparent = Color.white;
+        transparent.a = 0;
+
+        while (elapsed < iconFadeDuration)
+        {
+            elapsed += Time.deltaTime;
+
+            float t = elapsed / (iconFadeDuration);
+
+            dialogLabel.color = Color.Lerp(
+                transparent,
+                Color.white,
+                t
+            );
+
+            yield return null;
+        }
+
+        elapsed = -dialogShowTime;
+
+        while (elapsed < iconFadeDuration)
+        {
+            elapsed += Time.deltaTime;
+
+            float t = elapsed / (iconFadeDuration);
+
+            dialogLabel.color = Color.Lerp(
+                Color.white,
+                transparent,
+                t
+            );
+
+            yield return null;
+        }
+
+        dialogLabel.color = transparent;
+        dialogLabel.text = "";
+        dialogBar.SetActive(false);
+        _dialogCoroutine = null;
+    }
 
     private float CurrentVignetteAlpha()
     {
@@ -156,11 +241,11 @@ public class InGameUiLayer : IUiLayer
         float elapsed = 0f;
 
         // Переход к красному
-        while (elapsed < iconFadeDuration / 2f)
+        while (elapsed < iconFadeDuration)
         {
             elapsed += Time.deltaTime;
 
-            float t = elapsed / (iconFadeDuration / 2f);
+            float t = elapsed / (iconFadeDuration);
 
             healthbarImage.color = Color.Lerp(
                 _defaultHealthColor,
@@ -174,11 +259,11 @@ public class InGameUiLayer : IUiLayer
         elapsed = 0f;
 
         // Возвращение исходного цвета
-        while (elapsed < iconFadeDuration / 2f)
+        while (elapsed < iconFadeDuration)
         {
             elapsed += Time.deltaTime;
 
-            float t = elapsed / (iconFadeDuration / 2f);
+            float t = elapsed / (iconFadeDuration);
 
             healthbarImage.color = Color.Lerp(
                 damageColor,
@@ -358,6 +443,7 @@ public class InGameUiLayer : IUiLayer
         inGameMenu.SetActive(false);
         Cursor.lockState = CursorLockMode.Locked;
         gameController.playerController.mouseLook = true;
+        gameController.playerController.canControl = true;
     }
 
     public void OnResumeButtonClick()

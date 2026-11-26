@@ -183,6 +183,10 @@ MonoBehaviour:
   _health: 100
   waterFootstepEffect: {fileID: 764326837082769329, guid: 2f2f8b898abb93b479c60900cc6eaeb2, type: 3}
   canControl: 0
+  intaractionMaxDistance: 2.45
+  interactibleMask:
+    serializedVersion: 2
+    m_Bits: 64
   gravity: 43.5
   maxFallSpeed: 35
   landTime: 0.222

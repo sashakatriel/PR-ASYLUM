@@ -40,6 +40,10 @@ public class PlayerController : MonoBehaviour
 
     public bool canControl = true;
 
+    [Header("Interaction")]
+    public float intaractionMaxDistance = 2.45f;
+    public LayerMask interactibleMask = ~0;
+
     [Header("Gravity")]
     public float gravity = 17.5f;
     public float maxFallSpeed = 300.0f;
@@ -895,21 +899,30 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    void UpdateTorch()
+    public void ToggleTorch()
     {
         if (gameController.gameState.hasTorch)
         {
-            if (Input.GetKeyDown(KeyCode.F) && canControl)
-            {
-                _flashlightIsOn = !_flashlightIsOn;
-                (gameController.uiController.inGameUiLayer as InGameUiLayer).UpdateTorchStatusBar(_flashlightIsOn);
+
+            _flashlightIsOn = !_flashlightIsOn;
+            (gameController.uiController.inGameUiLayer as InGameUiLayer).UpdateTorchStatusBar(_flashlightIsOn);
 
 
-                _audioSource.pitch = flashlightPitch;
-                _audioSource.volume = flashlightVolume;
-                _audioSource.PlayOneShot(flashlightClip);
-            }
+            _audioSource.pitch = flashlightPitch;
+            _audioSource.volume = flashlightVolume;
+            _audioSource.PlayOneShot(flashlightClip);
         }
+    }
+
+    void UpdateTorch()
+    {
+        //if (gameController.gameState.hasTorch)
+        // {
+        if (Input.GetKeyDown(KeyCode.F) && canControl)
+        {
+            ToggleTorch();
+        }
+        // }
 
         flashlight.transform.position = _camera.transform.position;
         flashlight.transform.rotation = _camera.transform.rotation;
@@ -1027,6 +1040,38 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    void UpdateInteracion()
+    {
+        var inGameUiLayer = (gameController.uiController.inGameUiLayer as InGameUiLayer);
+
+        if (canControl)
+        {
+            if (Input.GetKeyDown(KeyCode.Tab))
+            {
+                (gameController.uiController.inGameUiLayer as InGameUiLayer).ShowDialog("TAB нажата, невероятно!");
+            }
+
+            RaycastHit hit;
+            if (Physics.Raycast(_camera.transform.position, _camera.transform.forward, out hit, intaractionMaxDistance, interactibleMask, QueryTriggerInteraction.Collide))
+            {
+                var interactibleObject = hit.collider.GetComponent<IBaseInteractibleObject>();
+                if (interactibleObject && interactibleObject.enabled)
+                {
+                    inGameUiLayer.UpdateActionStatusBar(interactibleObject.ActionToString(), true);
+
+                    if (Input.GetKeyDown(KeyCode.E))
+                    {
+                        interactibleObject.Use();
+                    }
+
+                    return;
+                }
+            }
+        }
+        //Debug.Log("!");
+        inGameUiLayer.UpdateActionStatusBar();
+    }
+
     void Update()
     {
         UpdateMovement();
@@ -1038,6 +1083,7 @@ public class PlayerController : MonoBehaviour
         UpdateCameraEffects();
         UpdateTorch();
 
+        UpdateInteracion();
 
     }
 }
