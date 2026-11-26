@@ -45,6 +45,7 @@ public class GameController : MonoBehaviour
         string filename = $"{saveName}_{timestamp}.save";
         string path = Path.Combine(directory, filename);
 
+        gameState.health = playerController.health;
         gameState.spawnPoint = playerController.transform.position;
         gameState.spawnLookAngles = playerController.GetMainCamera().transform.eulerAngles;
         gameState.isCrouching = playerController.IsCrouching();

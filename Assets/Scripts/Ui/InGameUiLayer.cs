@@ -455,6 +455,7 @@ public class InGameUiLayer : IUiLayer
     {
         //uiController.ShowLayer(uiController.mainMenuUiLayer);
         gameController.SaveGame();
+        HideInGameMenu();
     }
 
     public void OnLoadGameButtonClick()

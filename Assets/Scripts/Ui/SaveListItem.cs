@@ -15,10 +15,22 @@ public class SaveListItem : MonoBehaviour
     private int _index;
     private LoadGameLayer _parent;
 
-    public Image backgroundImage;
+    //public Image backgroundImage;
 
-    public Color normalColor = Color.white;
+    private Color _normalColor;
+    private Color _highlightedColor;
+    private Color _pressedColor;
+    private Color _selectedColor;
+
     public Color selectedColor = new Color(0.7f, 0.8f, 1f);
+
+    public void Awake()
+    {
+        _normalColor = button.colors.normalColor;
+        _highlightedColor = button.colors.highlightedColor;
+        _pressedColor = button.colors.pressedColor;
+        _selectedColor = button.colors.selectedColor;
+    }
 
     public void Initialize(
         LoadGameLayer parent,
@@ -32,8 +44,8 @@ public class SaveListItem : MonoBehaviour
 
         filenameText.text = Path.GetFileNameWithoutExtension(filename);
 
-       // dateText.text = File.GetLastWriteTime(filename)
-       //     .ToString("dd.MM.yyyy HH:mm");
+        // dateText.text = File.GetLastWriteTime(filename)
+        //     .ToString("dd.MM.yyyy HH:mm");
 
         button.onClick.RemoveAllListeners();
         button.onClick.AddListener(() =>
@@ -44,8 +56,23 @@ public class SaveListItem : MonoBehaviour
 
     public void SetSelected(bool selected)
     {
-        backgroundImage.color = selected
-            ? selectedColor
-            : normalColor;
+        ColorBlock colors = button.colors;
+
+        if (selected)
+        {
+            colors.normalColor = selectedColor;
+            colors.selectedColor = selectedColor;
+            colors.highlightedColor = selectedColor;
+            colors.pressedColor = selectedColor;
+        }
+        else
+        {
+            colors.normalColor = _normalColor;
+            colors.selectedColor = _selectedColor;
+            colors.highlightedColor = _highlightedColor;
+            colors.pressedColor = _pressedColor;
+        }
+
+        button.colors = colors;
     }
 }

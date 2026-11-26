@@ -170,7 +170,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   gameController: {fileID: 0}
-  fallImpactHeight: 5.25
+  fallImpactHeight: 5.5
   deathClip: {fileID: 8300000, guid: e6a834f4b21037e42a88fcde6662a630, type: 3}
   deathVolume: 0.4
   deathPitch: 1
