@@ -39,7 +39,7 @@ namespace UnityStandardAssets.Water
         // camera will just work!
         [Obsolete]
 
-        public void OnWillRenderObject()
+        public void /*OnPreCull()*/OnWillRenderObject()
         {
             if (!enabled || !GetComponent<Renderer>() || !GetComponent<Renderer>().sharedMaterial ||
                 !GetComponent<Renderer>().enabled)

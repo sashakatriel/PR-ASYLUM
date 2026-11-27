@@ -437,6 +437,26 @@ public class PlayerController : MonoBehaviour
         );
     }
 
+    private Vector3 GetWaterGroundHitPoint()
+    {
+        Bounds bounds = _characterController.bounds;
+
+        Vector3 origin = new Vector3(
+            bounds.center.x,
+            bounds.min.y + groundCheckDistance,
+            bounds.center.z
+        );
+
+        RaycastHit hit;
+
+        if (Physics.Raycast(transform.position, Vector3.down, out hit, 1.5f, waterMask, QueryTriggerInteraction.Collide)){
+            //Debug.Log("HIT " + hit.point.ToString());
+            return hit.point;
+        }
+
+        return Vector3.zero;
+    }
+
     void UpdateMovement()
     {
         if (UpdateLadderMovement())
@@ -761,17 +781,17 @@ public class PlayerController : MonoBehaviour
     {
         if (!waterFootstepEffect) return;
 
-        Bounds bounds = _characterController.bounds;
+       /* Bounds bounds = _characterController.bounds;
 
         Vector3 origin = new Vector3(
             bounds.center.x,
             bounds.min.y + groundCheckDistance,
             bounds.center.z
-        );
+        );*/
 
         var go = GameObject.Instantiate(waterFootstepEffect);
 
-        go.transform.position = origin;
+        go.transform.position = GetWaterGroundHitPoint();//origin;
     }
 
     private void PlayFootstep()
@@ -1071,10 +1091,10 @@ public class PlayerController : MonoBehaviour
         inGameUiLayer.UpdateActionStatusBar();
     }
 
-    public void SwitchWeapon()
+    /*public void SwitchWeapon()
     {
         
-    }
+    }*/
 
     void Update()
     {

@@ -21,10 +21,10 @@ public class CrowbarItem : IBaseInteractibleObject
 
         inGameUiLayer.ShowDialog("Вау, это же палки из Half-Life!\n ЛКМ - использовать монтировку ");
 
-        gameController.gameState.hasCrowbar = true;
+        //gameController.gameState.hasCrowbar = true;
 
         //gameController.playerController.ToggleTorch();
-        gameController.playerController.SwitchWeapon();
+        //gameController.playerController.SwitchWeapon();
 
         this.enabled = false;
 
