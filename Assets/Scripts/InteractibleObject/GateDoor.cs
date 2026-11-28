@@ -22,7 +22,7 @@ public class GateDoor : Door
         if (gameController.gameState.hasGateKey == true)
         {
 
-            inGameUiLayer.ShowDialog("Главные ворота открылись");
+            inGameUiLayer.ShowDialog("Ворота открылись");
 
             base.Use();
         }

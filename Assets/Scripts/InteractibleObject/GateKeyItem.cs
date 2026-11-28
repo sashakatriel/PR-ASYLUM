@@ -19,7 +19,7 @@ public class GateKeyItem : IBaseInteractibleObject
 
         var inGameUiLayer = (gameController.uiController.inGameUiLayer as InGameUiLayer);
 
-        inGameUiLayer.ShowDialog("Найден ключ от главных ворот лечебницы!");
+        inGameUiLayer.ShowDialog("Найден ключ!");
 
         gameController.gameState.hasGateKey = true;
 
