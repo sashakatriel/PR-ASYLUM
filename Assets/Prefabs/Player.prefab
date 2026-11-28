@@ -211,7 +211,7 @@ MonoBehaviour:
   maxCameraRotationX: 89
   minCameraRotationX: -89
   mouseSensitivity: 7.5
-  baseCameraPosition: {x: 0, y: 0.9, z: 0}
+  baseCameraPosition: {x: 0, y: 0.8, z: 0}
   mouseLook: 0
   landingCameraOffset: -0.325
   cameraEffectSpeed: 8
