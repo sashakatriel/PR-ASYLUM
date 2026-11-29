@@ -252,6 +252,9 @@ public class PlayerController : MonoBehaviour
     {
         _camera = Camera.main;
 
+        _fallStartingHeight = transform.position.y;
+        _isGround = true;
+        _wasGrounded = true;
 
         _characterController = GetComponent<CharacterController>();
         _audioSource = GetComponent<AudioSource>();
@@ -278,6 +281,8 @@ public class PlayerController : MonoBehaviour
 
         //_wasGrounded = true;
         //_isGround = true;
+
+        //(gameController.uiController.inGameUiLayer as InGameUiLayer).UpdateHealth();
     }
 
     public bool IsRun()
@@ -449,7 +454,8 @@ public class PlayerController : MonoBehaviour
 
         RaycastHit hit;
 
-        if (Physics.Raycast(transform.position, Vector3.down, out hit, 1.5f, waterMask, QueryTriggerInteraction.Collide)){
+        if (Physics.Raycast(transform.position, Vector3.down, out hit, 1.5f, waterMask, QueryTriggerInteraction.Collide))
+        {
             //Debug.Log("HIT " + hit.point.ToString());
             return hit.point;
         }
@@ -781,13 +787,13 @@ public class PlayerController : MonoBehaviour
     {
         if (!waterFootstepEffect) return;
 
-       /* Bounds bounds = _characterController.bounds;
+        /* Bounds bounds = _characterController.bounds;
 
-        Vector3 origin = new Vector3(
-            bounds.center.x,
-            bounds.min.y + groundCheckDistance,
-            bounds.center.z
-        );*/
+         Vector3 origin = new Vector3(
+             bounds.center.x,
+             bounds.min.y + groundCheckDistance,
+             bounds.center.z
+         );*/
 
         var go = GameObject.Instantiate(waterFootstepEffect);
 
