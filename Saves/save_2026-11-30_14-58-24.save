@@ -1,0 +1,18 @@
+{
+    "hasTorch": true,
+    "hasSewerKey": true,
+    "hasGateKey": false,
+    "health": 100.0,
+    "spawnPoint": {
+        "x": -0.8202486634254456,
+        "y": -10.046988487243653,
+        "z": -26.649202346801759
+    },
+    "spawnLookAngles": {
+        "x": 7.875007629394531,
+        "y": 55.12495422363281,
+        "z": 0.0
+    },
+    "torchFlashlightIsOn": true,
+    "isCrouching": false
+}
