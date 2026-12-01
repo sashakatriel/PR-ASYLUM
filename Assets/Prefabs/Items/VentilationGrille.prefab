@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 5520372610801481344}
   - component: {fileID: 2389412263622459657}
   - component: {fileID: 7309998213804020925}
-  - component: {fileID: 6658546330692444055}
+  - component: {fileID: 6276078796067535745}
   m_Layer: 6
   m_Name: VentilationGrille
   m_TagString: Untagged
@@ -141,7 +141,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &6658546330692444055
+--- !u!114 &6276078796067535745
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -150,9 +150,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 3642459583828766967}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b131ac9aa47a781408751460e7eff7e0, type: 3}
+  m_Script: {fileID: 11500000, guid: 7508590bd23be3c43b8aec0d806c6ea3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Door
+  m_EditorClassIdentifier: Assembly-CSharp::VentialiomDoor
   gameController: {fileID: 0}
   objectName: "\u0412\u0435\u043D\u0442\u0438\u043B\u044F\u0446\u0438\u043E\u043D\u043D\u0430\u044F
     \u0440\u0435\u0448\u0435\u0442\u043A\u0430"

@@ -23,7 +23,7 @@ public class SewerHatchDoor : Door
         {
 
             inGameUiLayer.ShowDialog("Люк открылся");
-
+            gameController.gameState.sewerDoorOpened = true;
             base.Use();
         }
         else

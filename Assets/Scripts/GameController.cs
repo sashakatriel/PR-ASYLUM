@@ -11,6 +11,14 @@ public class GameController : MonoBehaviour
 
     public GameState gameState = new GameState();
 
+    public TorchFlashlightItem torchFlashlightItem;
+    public SewerKeyItem sewerKeyItem;
+    public GateKeyItem gateKeyItem;
+
+    public SewerHatchDoor sewerHatchDoor;
+    public Door ventilationDoor;
+
+
     //public AudioSource musicBackground;
 
     void Awake()

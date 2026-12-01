@@ -5980,11 +5980,18 @@ MonoBehaviour:
     hasTorch: 1
     hasSewerKey: 0
     hasGateKey: 0
+    ventilationDoorOpened: 0
+    sewerDoorOpened: 0
     health: 100
     spawnPoint: {x: -1, y: 1, z: -3.3}
     spawnLookAngles: {x: 0, y: -180, z: 0}
     torchFlashlightIsOn: 0
     isCrouching: 0
+  torchFlashlightItem: {fileID: 3396299958949642733}
+  sewerKeyItem: {fileID: 7819879448356409219}
+  gateKeyItem: {fileID: 5182411858075687976}
+  sewerHatchDoor: {fileID: 8926922229233375495}
+  ventilationDoor: {fileID: 3035370502824879614}
 --- !u!1001 &255033089
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -50066,6 +50073,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9970844ab654a344da59a19483aff7c1, type: 3}
+--- !u!114 &3035370502824879614 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6276078796067535745, guid: 9970844ab654a344da59a19483aff7c1, type: 3}
+  m_PrefabInstance: {fileID: 3035370502824879613}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7508590bd23be3c43b8aec0d806c6ea3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VentialiomDoor
 --- !u!114 &3374137092807460119
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -50188,6 +50206,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8156595071314598548, guid: 0bdcd92dc5125334c98a8435e6eb51e4, type: 3}
   m_PrefabInstance: {fileID: 3396299958949642731}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &3396299958949642733 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8110261419295808064, guid: 0bdcd92dc5125334c98a8435e6eb51e4, type: 3}
+  m_PrefabInstance: {fileID: 3396299958949642731}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b317719afac16a4886be9b2cc0a3262, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TorchFlashlightItem
 --- !u!1001 &3758537710010408656
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -50273,6 +50302,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 676902993215949930, guid: efef7835d51e9f34292bfc999e4240fb, type: 3}
   m_PrefabInstance: {fileID: 273726902711901277}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5182411858075687976 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1651881618313419494, guid: efef7835d51e9f34292bfc999e4240fb, type: 3}
+  m_PrefabInstance: {fileID: 273726902711901277}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cbdd72d4f7f51f439badd23f765c764, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GateKeyItem
 --- !u!1001 &5664264734812881813
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -50713,6 +50753,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6760315809388297422, guid: a52f1ce649cc74b43914193d9866ae66, type: 3}
   m_PrefabInstance: {fileID: 1096871044228727598}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7819879448356409219 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7228455778982223641, guid: a52f1ce649cc74b43914193d9866ae66, type: 3}
+  m_PrefabInstance: {fileID: 1096871044228727598}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5cd467f2bafcd8f4d8ead832f023e443, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SewerKeyItem
 --- !u!1001 &8271019734153034480
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -50796,6 +50847,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4596576189351739116, guid: f91c157a72cc19a42b948fe9a4b3b909, type: 3}
   m_PrefabInstance: {fileID: 2175603603392517177}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8926922229233375495 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1712610671620164100, guid: f91c157a72cc19a42b948fe9a4b3b909, type: 3}
+  m_PrefabInstance: {fileID: 2175603603392517177}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5c01c72a7c7dff4abb5fad42e66c05c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SewerHatchDoor
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
