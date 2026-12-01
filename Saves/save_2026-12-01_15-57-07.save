@@ -1,0 +1,20 @@
+{
+    "hasTorch": true,
+    "hasSewerKey": true,
+    "hasGateKey": true,
+    "ventilationDoorOpened": true,
+    "sewerDoorOpened": true,
+    "health": 67.54315948486328,
+    "spawnPoint": {
+        "x": -17.509613037109376,
+        "y": -9.01340389251709,
+        "z": -56.0114631652832
+    },
+    "spawnLookAngles": {
+        "x": 358.875,
+        "y": 268.87396240234377,
+        "z": -5.33711315142682e-8
+    },
+    "torchFlashlightIsOn": true,
+    "isCrouching": false
+}

@@ -1,6 +1,10 @@
 using UnityEngine;
 using System.Collections;
 
+using TMPro;
+
+using UnityEngine.UI;
+
 public class UiController : MonoBehaviour
 {
 
@@ -18,9 +22,79 @@ public class UiController : MonoBehaviour
 
     private IUiLayer _currentUiLayer = null;
 
+    [Header("Info")]
+    public GameObject infoBar;
+    public float infoShowTime = 1.111f;
+    public TMP_Text infoLabel;
+    public float fadeDuration = 0.333f;
+
+    private Coroutine _infoCoroutine;
+
     void Awake()
     {
         gameController = FindAnyObjectByType<GameController>();
+    }
+
+    public void ShowInfo(string text)
+    {
+        if (!gameObject.activeSelf)
+            return;
+
+        infoLabel.text = text;
+
+        if (_infoCoroutine != null)
+            StopCoroutine(_infoCoroutine);
+
+        _infoCoroutine = StartCoroutine(
+            UpdateInfoCoroutine()
+        );
+    }
+
+    private IEnumerator UpdateInfoCoroutine()
+    {
+        float elapsed = 0f;
+
+        infoBar.SetActive(true);
+
+        Color transparent = Color.white;
+        transparent.a = 0;
+
+        while (elapsed < fadeDuration)
+        {
+            elapsed += Time.deltaTime;
+
+            float t = elapsed / (fadeDuration);
+
+            infoLabel.color = Color.Lerp(
+                transparent,
+                Color.white,
+                t
+            );
+
+            yield return null;
+        }
+
+        elapsed = -infoShowTime;
+
+        while (elapsed < fadeDuration)
+        {
+            elapsed += Time.deltaTime;
+
+            float t = elapsed / (fadeDuration);
+
+            infoLabel.color = Color.Lerp(
+                Color.white,
+                transparent,
+                t
+            );
+
+            yield return null;
+        }
+
+        infoLabel.color = transparent;
+        infoLabel.text = "";
+        infoBar.SetActive(false);
+        _infoCoroutine = null;
     }
 
     public void Initialize()
@@ -61,7 +135,8 @@ public class UiController : MonoBehaviour
 
     public void ShowLayer(IUiLayer uiLayer, bool dialogMode = false)
     {
-        if (!dialogMode){
+        if (!dialogMode)
+        {
             StartCoroutine(ShowLayerRoutine(uiLayer));
         }
         else

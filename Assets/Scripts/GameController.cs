@@ -62,18 +62,24 @@ public class GameController : MonoBehaviour
         string json = JsonUtility.ToJson(gameState, true);
 
         File.WriteAllText(path, json);
+
+        uiController.ShowInfo("ИГРА СОХРАНЕНА");
     }
 
     public GameState LoadGame(string filename)
     {
         string path = filename;
 
-        if (!File.Exists(path))
+        if (!File.Exists(path)){
+            uiController.ShowInfo("Путь не найден: " + path);
             return null;
+        }
 
         string json = File.ReadAllText(path);
 
         var gameState = JsonUtility.FromJson<GameState>(json);
+
+        uiController.ShowInfo("ИГРА ЗАГРУЖЕНА");
 
         return gameState;
     }

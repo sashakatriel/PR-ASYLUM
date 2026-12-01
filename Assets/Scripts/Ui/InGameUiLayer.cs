@@ -53,6 +53,7 @@ public class InGameUiLayer : IUiLayer
     public GameObject inGameMenu;
     public GameObject mainScreen;
     public GameObject deathScreen;
+    public GameObject gameEndScreen;
 
     public void UpdateActionStatusBar(string action = "", bool enabled = false)
     {
@@ -225,7 +226,7 @@ public class InGameUiLayer : IUiLayer
 
         if (health < 1.0f)
         {
-            Die();
+            ShowDeathScreen();
         }
 
         if (_healthCoroutine != null)
@@ -279,12 +280,23 @@ public class InGameUiLayer : IUiLayer
         _healthCoroutine = null;
     }
 
-    public void Die()
+    public void ShowDeathScreen()
     {
         if (!gameObject.activeSelf) return;
 
         Cursor.lockState = CursorLockMode.None;
         deathScreen.SetActive(true);
+        mainScreen.SetActive(false);
+        gameController.playerController.mouseLook = false;
+        gameController.playerController.canControl = false;
+    }
+
+    public void ShowGameEndScreen()
+    {
+        if (!gameObject.activeSelf) return;
+
+        Cursor.lockState = CursorLockMode.None;
+        gameEndScreen.SetActive(true);
         mainScreen.SetActive(false);
         gameController.playerController.mouseLook = false;
         gameController.playerController.canControl = false;
@@ -397,6 +409,7 @@ public class InGameUiLayer : IUiLayer
 
         HideInGameMenu();
         deathScreen.SetActive(false);
+        gameEndScreen.SetActive(false);
         mainScreen.SetActive(true);
         //gameController.musicBackground.Play();
     }
