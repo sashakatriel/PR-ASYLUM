@@ -2,7 +2,6 @@ using UnityEngine;
 
 public class LockedDoor : IBaseInteractibleObject
 {
-
     void Start()
     {
 
@@ -20,6 +19,8 @@ public class LockedDoor : IBaseInteractibleObject
         var inGameUiLayer = (gameController.uiController.inGameUiLayer as InGameUiLayer);
 
         inGameUiLayer.ShowDialog("Заперто");
+
+        base.Use();
 
     }
 }

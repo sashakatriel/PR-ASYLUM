@@ -3,6 +3,8 @@ using UnityEngine;
 public class SewerHatchDoor : Door
 {
 
+    public AudioClipEffect lockedAudioClipEffect;
+
     void Start()
     {
 
@@ -28,6 +30,7 @@ public class SewerHatchDoor : Door
         }
         else
         {
+            gameController.PlayAudioClipEffect(lockedAudioClipEffect);
             inGameUiLayer.ShowDialog("Заперто");
         }
     }

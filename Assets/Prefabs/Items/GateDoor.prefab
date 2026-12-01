@@ -156,4 +156,13 @@ MonoBehaviour:
   gameController: {fileID: 0}
   objectName: "\u0413\u043B\u0430\u0432\u043D\u044B\u0435 \u0432\u043E\u0440\u043E\u0442\u0430"
   actionName: "\u041E\u0442\u043A\u0440\u044B\u0442\u044C"
+  useMessage: 
+  useAudioClipEffect:
+    audioClip: {fileID: 8300000, guid: a94e1e87e4d961945923661268c91eb2, type: 3}
+    volume: 0.333
+    pitch: 1
   animator: {fileID: 0}
+  lockedAudioClipEffect:
+    audioClip: {fileID: 8300000, guid: ffa0cc9cbb76ebc4191f02c7c883faba, type: 3}
+    volume: 0.333
+    pitch: 1

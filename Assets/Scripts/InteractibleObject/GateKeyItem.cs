@@ -25,6 +25,8 @@ public class GateKeyItem : IBaseInteractibleObject
 
         this.enabled = false;
 
+        base.Use();
+
         Destroy(gameObject);
     }
 }

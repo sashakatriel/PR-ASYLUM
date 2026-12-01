@@ -157,4 +157,13 @@ MonoBehaviour:
   objectName: "\u041A\u0430\u043D\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u043E\u043D\u043D\u044B\u0439
     \u043B\u044E\u043A"
   actionName: "\u041E\u0442\u043A\u0440\u044B\u0442\u044C"
+  useMessage: 
+  useAudioClipEffect:
+    audioClip: {fileID: 8300000, guid: c2c0031811eedd945828f93205437c4b, type: 3}
+    volume: 1
+    pitch: 1
   animator: {fileID: 0}
+  lockedAudioClipEffect:
+    audioClip: {fileID: 8300000, guid: ffa0cc9cbb76ebc4191f02c7c883faba, type: 3}
+    volume: 0.333
+    pitch: 1

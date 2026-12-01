@@ -28,6 +28,8 @@ public class TorchFlashlightItem : IBaseInteractibleObject
 
         this.enabled = false;
 
+        base.Use();
+
         Destroy(gameObject);
 
     }

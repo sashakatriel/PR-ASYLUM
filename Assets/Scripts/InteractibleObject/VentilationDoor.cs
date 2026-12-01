@@ -16,16 +16,15 @@ public class VentialiomDoor : Door
     {
         //base.Use();
 
-        if (message != "")
-        {
-            var inGameUiLayer = (gameController.uiController.inGameUiLayer as InGameUiLayer);
 
-            inGameUiLayer.ShowDialog(message);
+        var inGameUiLayer = (gameController.uiController.inGameUiLayer as InGameUiLayer);
 
-        }
+        inGameUiLayer.ShowDialog("Найден проход в закрытую комнату");
+
+
         gameController.gameState.ventilationDoorOpened = true;
         this.enabled = false;
 
-
+        base.Use();
     }
 }

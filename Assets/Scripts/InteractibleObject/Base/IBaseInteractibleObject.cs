@@ -7,6 +7,9 @@ public class IBaseInteractibleObject : MonoBehaviour
     public string objectName = "Объект";
     public string actionName = "Взять предмет";
 
+    public string useMessage = "";
+    public AudioClipEffect useAudioClipEffect;
+
     public void Awake()
     {
         gameController = GameObject.FindAnyObjectByType<GameController>();
@@ -24,6 +27,6 @@ public class IBaseInteractibleObject : MonoBehaviour
 
     public virtual void Use()
     {
-        
+        gameController.PlayAudioClipEffect(useAudioClipEffect);
     }
 }

@@ -28,6 +28,8 @@ public class CrowbarItem : IBaseInteractibleObject
 
         this.enabled = false;
 
+        base.Use();
+
         Destroy(gameObject);
 
     }

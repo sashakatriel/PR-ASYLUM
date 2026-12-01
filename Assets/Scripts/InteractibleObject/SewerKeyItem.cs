@@ -25,6 +25,8 @@ public class SewerKeyItem : IBaseInteractibleObject
 
         this.enabled = false;
 
+        base.Use();
+
         Destroy(gameObject);
     }
 }

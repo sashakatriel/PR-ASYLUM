@@ -55,6 +55,10 @@ public class InGameUiLayer : IUiLayer
     public GameObject deathScreen;
     public GameObject gameEndScreen;
 
+    [Header("Music")]
+    public AudioSource backgroundAudioSource;
+    public AudioSource winnerAudioSource;
+
     public void UpdateActionStatusBar(string action = "", bool enabled = false)
     {
         if (enabled)
@@ -300,6 +304,9 @@ public class InGameUiLayer : IUiLayer
         mainScreen.SetActive(false);
         gameController.playerController.mouseLook = false;
         gameController.playerController.canControl = false;
+
+        winnerAudioSource.Play();
+        backgroundAudioSource.Stop();
     }
 
     public void UpdatePoseStatusBar(bool isStanding)
@@ -395,8 +402,6 @@ public class InGameUiLayer : IUiLayer
     {
         base.Show();
 
-
-
         UpdatePoseStatusBar(!gameController.playerController.IsCrouching());
         UpdateTorchStatusBar(gameController.playerController.FlashlightIsOn());
         UpdateHealth(gameController.playerController.health);
@@ -411,6 +416,10 @@ public class InGameUiLayer : IUiLayer
         deathScreen.SetActive(false);
         gameEndScreen.SetActive(false);
         mainScreen.SetActive(true);
+
+        winnerAudioSource.Stop();
+        backgroundAudioSource.Play();
+
         //gameController.musicBackground.Play();
     }
 

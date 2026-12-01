@@ -2,7 +2,8 @@ using UnityEngine;
 
 public class GateDoor : Door
 {
-
+    public AudioClipEffect lockedAudioClipEffect;
+    
     void Start()
     {
 
@@ -34,6 +35,7 @@ public class GateDoor : Door
         }
         else
         {
+            gameController.PlayAudioClipEffect(lockedAudioClipEffect);
             inGameUiLayer.ShowDialog("Заперто");
         }
     }
