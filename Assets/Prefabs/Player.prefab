@@ -191,7 +191,7 @@ MonoBehaviour:
   maxFallSpeed: 35
   landTime: 0.222
   breakingSpeed: 15
-  movementSpeed: 110
+  movementSpeed: 140
   runMovementSpeedMultiplier: 1.425
   jumpHeight: 1.7
   coyoteTime: 0.5
