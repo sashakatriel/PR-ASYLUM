@@ -13,6 +13,16 @@ public class GateKeyItem : IBaseInteractibleObject
 
     }
 
+    public override void Initialize()
+    {
+        if (gameController.gameState.hasGateKey)
+        {
+            Destroy(gameObject);
+        }
+
+        base.Initialize();
+    }
+
     public override void Use()
     {
         //base.Use();

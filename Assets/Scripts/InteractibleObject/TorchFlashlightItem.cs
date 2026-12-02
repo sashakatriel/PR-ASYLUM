@@ -14,6 +14,16 @@ public class TorchFlashlightItem : IBaseInteractibleObject
 
     }
 
+    public override void Initialize()
+    {
+        if (gameController.gameState.hasTorch)
+        {
+            Destroy(gameObject);
+        }
+
+        base.Initialize();
+    }
+
     public override void Use()
     {
         //base.Use();

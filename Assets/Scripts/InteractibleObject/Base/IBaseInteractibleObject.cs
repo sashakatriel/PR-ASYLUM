@@ -15,6 +15,11 @@ public class IBaseInteractibleObject : MonoBehaviour
         gameController = GameObject.FindAnyObjectByType<GameController>();
     }
 
+    public virtual void Initialize()
+    {
+       
+    }
+
     public string ActionToString()
     {
         return actionName + ": " + objectName;

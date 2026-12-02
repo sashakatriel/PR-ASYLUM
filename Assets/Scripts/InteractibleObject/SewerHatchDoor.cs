@@ -15,6 +15,21 @@ public class SewerHatchDoor : Door
 
     }
 
+    public override void Initialize()
+    {
+        if (gameController.gameState.sewerDoorOpened)
+        {
+            if (animator != null)
+            {
+                animator.SetBool("isOpen", true);
+                animator.Play("Opened", 0, 0);
+            }
+            this.enabled = false;
+        }
+
+        base.Initialize();
+    }
+
     public override void Use()
     {
         //base.Use();
@@ -25,7 +40,14 @@ public class SewerHatchDoor : Door
         {
 
             inGameUiLayer.ShowDialog("Люк открылся");
+
+            if (animator != null)
+            {
+                animator.SetBool("isOpen", true);
+            }
+
             gameController.gameState.sewerDoorOpened = true;
+
             base.Use();
         }
         else

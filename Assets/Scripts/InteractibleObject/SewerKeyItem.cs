@@ -13,6 +13,16 @@ public class SewerKeyItem : IBaseInteractibleObject
 
     }
 
+    public override void Initialize()
+    {
+        if (gameController.gameState.hasSewerKey)
+        {
+            Destroy(gameObject);
+        }
+
+        base.Initialize();
+    }
+
     public override void Use()
     {
         //base.Use();

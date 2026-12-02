@@ -3,7 +3,7 @@ using UnityEngine;
 public class GateDoor : Door
 {
     public AudioClipEffect lockedAudioClipEffect;
-    
+
     void Start()
     {
 
@@ -12,6 +12,16 @@ public class GateDoor : Door
     void Update()
     {
 
+    }
+
+    public override void Initialize()
+    {
+       /* if (gameController.gameState.gat && animator != null)
+        {
+            animator.Play("Opened", 0, 0);
+        }*/
+
+        base.Initialize();
     }
 
     public override void Use()
@@ -26,6 +36,11 @@ public class GateDoor : Door
             inGameUiLayer.ShowDialog("Ворота открылись");
 
             //gameController.uiController.ShowInfo("ИГРА ПРОЙДЕНА");
+
+            if (animator != null)
+            {
+                animator.SetBool("isOpen", true);
+            }
 
             //gameController.uiController.ShowLayer(gameController.uiController.mainMenuUiLayer);
 

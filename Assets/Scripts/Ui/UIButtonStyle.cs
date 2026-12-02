@@ -139,7 +139,8 @@ public class UIButtonStyle : MonoBehaviour,
 
         SetState(State.Highlighted);
 
-        gameController.PlayAudioClipEffect(highlighted_clip);
+        if (gameController)
+            gameController.PlayAudioClipEffect(highlighted_clip);
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -176,8 +177,9 @@ public class UIButtonStyle : MonoBehaviour,
     public void OnPointerClick(PointerEventData eventData)
     {
         if (!CanInteract()) return;
-
-        gameController.PlayAudioClipEffect(click_clip);
+        
+        if (gameController)
+            gameController.PlayAudioClipEffect(click_clip);
     }
 
     public void OnDeselect(BaseEventData eventData)

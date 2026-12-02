@@ -11,13 +11,16 @@ public class GameController : MonoBehaviour
 
     public GameState gameState = new GameState();
 
-    public TorchFlashlightItem torchFlashlightItem;
-    public SewerKeyItem sewerKeyItem;
-    public GateKeyItem gateKeyItem;
+    //public TorchFlashlightItem torchFlashlightItem;
+    //public SewerKeyItem sewerKeyItem;
+    //public GateKeyItem gateKeyItem;
 
-    public SewerHatchDoor sewerHatchDoor;
-    public Door ventilationDoor;
+    //public SewerHatchDoor sewerHatchDoor;
+    //public VentialiomDoor ventilationDoor;
+    //public GateDoor gateDoor;
 
+    public GameObject savableObjectPrefab;
+    public SavableObject savableObject;
 
     //public AudioSource musicBackground;
 
@@ -70,7 +73,8 @@ public class GameController : MonoBehaviour
     {
         string path = filename;
 
-        if (!File.Exists(path)){
+        if (!File.Exists(path))
+        {
             uiController.ShowInfo("Путь не найден: " + path);
             return null;
         }
@@ -90,11 +94,29 @@ public class GameController : MonoBehaviour
 
         this.gameState = gameState;
 
+
+
         var playerGo = GameObject.Instantiate(playerPrefab, gameState.spawnPoint, Quaternion.identity);
         playerController = playerGo.GetComponent<PlayerController>();
 
         playerController.canControl = true;
         playerController.mouseLook = true;
+
+        if (savableObject)
+        {
+            Destroy(savableObject.gameObject);
+        }
+
+        savableObject = GameObject.Instantiate(savableObjectPrefab).GetComponent<SavableObject>();
+
+        savableObject.Initialize();
+        /*torchFlashlightItem.Initialize();
+        sewerKeyItem.Initialize();
+        gateKeyItem.Initialize();
+
+        ventilationDoor.Initialize();
+        sewerHatchDoor.Initialize();*/
+        //gateDoor.Initialize();
 
     }
 
