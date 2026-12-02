@@ -49328,6 +49328,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Ladder
       objectReference: {fileID: 0}
+    - target: {fileID: 3364438955882091792, guid: 2d0a81e17a889ca46aaee41df3c4e858, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.4483304
+      objectReference: {fileID: 0}
     - target: {fileID: 4368821380001804037, guid: 2d0a81e17a889ca46aaee41df3c4e858, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.74
