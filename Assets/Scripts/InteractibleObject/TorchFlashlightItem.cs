@@ -30,7 +30,7 @@ public class TorchFlashlightItem : IBaseInteractibleObject
 
         var inGameUiLayer = (gameController.uiController.inGameUiLayer as InGameUiLayer);
 
-        inGameUiLayer.ShowDialog("О боже, это же фонарик! Невероятно!\n F - использовать фонарик ");
+        inGameUiLayer.ShowDialog("Найден фонарик\n F - использовать фонарик");
 
         gameController.gameState.hasTorch = true;
 

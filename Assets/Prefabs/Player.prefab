@@ -150,7 +150,7 @@ CharacterController:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Height: 1.7
+  m_Height: 2.3
   m_Radius: 0.3
   m_SlopeLimit: 60
   m_StepOffset: 0.001
@@ -195,7 +195,7 @@ MonoBehaviour:
   runMovementSpeedMultiplier: 1.425
   jumpHeight: 1.7
   coyoteTime: 0.5
-  crouchingHeight: 0.7
+  crouchingHeight: 0.85
   crouchingMovementSpeedMultiplier: 0.7
   crouchingJumpHeightMultiplier: 0.7
   crouchingTransitionSpeed: 8

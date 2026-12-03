@@ -29,7 +29,7 @@ public class SewerKeyItem : IBaseInteractibleObject
 
         var inGameUiLayer = (gameController.uiController.inGameUiLayer as InGameUiLayer);
 
-        inGameUiLayer.ShowDialog("Найден ключ от канализационного люка!");
+        inGameUiLayer.ShowDialog("Найден ключ от канализационного люка");
 
         gameController.gameState.hasSewerKey = true;
 
