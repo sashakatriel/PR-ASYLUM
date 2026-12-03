@@ -4,16 +4,16 @@
     "hasGateKey": true,
     "ventilationDoorOpened": true,
     "sewerDoorOpened": true,
-    "health": 67.54315948486328,
+    "health": 100.0,
     "spawnPoint": {
-        "x": -17.509613037109376,
-        "y": -9.01340389251709,
-        "z": -56.0114631652832
+        "x": -17.83504295349121,
+        "y": -9.013102531433106,
+        "z": -55.998085021972659
     },
     "spawnLookAngles": {
-        "x": 358.875,
-        "y": 268.87396240234377,
-        "z": -5.33711315142682e-8
+        "x": 11.625000953674317,
+        "y": 268.49920654296877,
+        "z": -4.3582673470154989e-7
     },
     "torchFlashlightIsOn": true,
     "isCrouching": false
