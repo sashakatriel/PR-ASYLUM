@@ -162,6 +162,7 @@ MonoBehaviour:
     audioClip: {fileID: 0}
     volume: 1
     pitch: 1
+  noteImage: {fileID: 2800000, guid: ef85eeff3d0b2a447916b3716d9988b0, type: 3}
 --- !u!1 &8355354899438482210
 GameObject:
   m_ObjectHideFlags: 0

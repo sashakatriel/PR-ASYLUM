@@ -45,6 +45,12 @@ public class InGameUiLayer : IUiLayer
 
     private Coroutine _dialogCoroutine;
 
+    [Header("ImageNote")]
+    public GameObject imageNoteScreen;
+    public RawImage imageNote;
+    public string dialogMessage = "";
+
+
     [Header("Settings")]
     public float iconFadeDuration = 0.333f;
     public float iconBaseAlpha = 0.7f;
@@ -58,6 +64,36 @@ public class InGameUiLayer : IUiLayer
     [Header("Music")]
     public AudioSource backgroundAudioSource;
     public AudioSource winnerAudioSource;
+
+    public void ShowImageNote(Texture2D texture, string dialogMessage = "")
+    {
+        if (!texture) return;
+        imageNoteScreen.SetActive(true);
+        mainScreen.SetActive(false);
+
+        imageNote.texture = texture;
+        this.dialogMessage = dialogMessage;
+
+        gameController.playerController.canControl = false;
+        gameController.playerController.mouseLook = false;
+    }
+
+    public void HideImageNote()
+    {
+        imageNoteScreen.SetActive(false);
+        mainScreen.SetActive(true);
+
+        if (dialogMessage != "")
+        {
+            ShowDialog(dialogMessage);
+        }
+
+        imageNote.texture = null;
+        dialogMessage = "";
+
+        gameController.playerController.canControl = true;
+        gameController.playerController.mouseLook = true;
+    }
 
     public void UpdateActionStatusBar(string action = "", bool enabled = false)
     {
@@ -291,6 +327,8 @@ public class InGameUiLayer : IUiLayer
         Cursor.lockState = CursorLockMode.None;
         deathScreen.SetActive(true);
         mainScreen.SetActive(false);
+        imageNoteScreen.SetActive(false);
+
         gameController.playerController.mouseLook = false;
         gameController.playerController.canControl = false;
     }
@@ -302,6 +340,8 @@ public class InGameUiLayer : IUiLayer
         Cursor.lockState = CursorLockMode.None;
         gameEndScreen.SetActive(true);
         mainScreen.SetActive(false);
+        imageNoteScreen.SetActive(false);
+
         gameController.playerController.mouseLook = false;
         gameController.playerController.canControl = false;
 
@@ -406,6 +446,8 @@ public class InGameUiLayer : IUiLayer
         UpdateTorchStatusBar(gameController.playerController.FlashlightIsOn());
         UpdateHealth(gameController.playerController.health);
 
+        imageNoteScreen.SetActive(false);
+
         actionStatusBar.SetActive(false);
         actionLabel.text = "";
 
@@ -495,7 +537,14 @@ public class InGameUiLayer : IUiLayer
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            ToggleInGameMenu();
+            if (!imageNoteScreen.activeSelf)
+            {
+                ToggleInGameMenu();
+            }
+            else
+            {
+                HideImageNote();
+            }
         }
     }
 }

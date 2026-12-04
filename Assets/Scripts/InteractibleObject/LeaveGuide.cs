@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class LeaveGuide : IBaseInteractibleObject
 {
+    public Texture2D noteImage;
+
     void Start()
     {
 
@@ -18,7 +20,9 @@ public class LeaveGuide : IBaseInteractibleObject
 
         var inGameUiLayer = (gameController.uiController.inGameUiLayer as InGameUiLayer);
 
-        inGameUiLayer.ShowDialog("Похоже выход надо искать под землей");
+        inGameUiLayer.ShowImageNote(noteImage, "Похоже выход надо искать под землей");
+
+        //inGameUiLayer.ShowDialog("Похоже выход надо искать под землей");
 
         base.Use();
 

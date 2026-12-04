@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class SewerMapGuide : IBaseInteractibleObject
 {
+    public Texture2D noteImage;
+
     void Start()
     {
 
@@ -18,7 +20,9 @@ public class SewerMapGuide : IBaseInteractibleObject
 
         var inGameUiLayer = (gameController.uiController.inGameUiLayer as InGameUiLayer);
 
-        inGameUiLayer.ShowDialog("Похоже на карту");
+        inGameUiLayer.ShowImageNote(noteImage, "Похоже на карту");
+
+        //inGameUiLayer.ShowDialog("Похоже на карту");
 
         base.Use();
 
